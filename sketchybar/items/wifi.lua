@@ -122,29 +122,29 @@ local function add_popup_items(item, icons, palette)
 
 	mod.hostname = sbar.add("item", {
 		position = "popup." .. item.name,
-		icon  = { align = "left", string = "Hostname:",  width = popup_width / 2 },
-		label = { align = "right", string = "…",         width = popup_width / 2, max_chars = 24 },
+		icon = { align = "left", string = "Hostname:", width = popup_width / 2 },
+		label = { align = "right", string = "…", width = popup_width / 2, max_chars = 24 },
 		background = { color = 0x00000000 },
 	})
 
 	mod.ip = sbar.add("item", {
 		position = "popup." .. item.name,
-		icon  = { align = "left", string = "IP:",        width = popup_width / 2 },
-		label = { align = "right", string = "…",         width = popup_width / 2 },
+		icon = { align = "left", string = "IP:", width = popup_width / 2 },
+		label = { align = "right", string = "…", width = popup_width / 2 },
 		background = { color = 0x00000000 },
 	})
 
 	mod.mask = sbar.add("item", {
 		position = "popup." .. item.name,
-		icon  = { align = "left", string = "Subnet:",    width = popup_width / 2 },
-		label = { align = "right", string = "…",         width = popup_width / 2 },
+		icon = { align = "left", string = "Subnet:", width = popup_width / 2 },
+		label = { align = "right", string = "…", width = popup_width / 2 },
 		background = { color = 0x00000000 },
 	})
 
 	mod.router = sbar.add("item", {
 		position = "popup." .. item.name,
-		icon  = { align = "left", string = "Router:",    width = popup_width / 2 },
-		label = { align = "right", string = "…",         width = popup_width / 2 },
+		icon = { align = "left", string = "Router:", width = popup_width / 2 },
+		label = { align = "right", string = "…", width = popup_width / 2 },
 		background = { color = 0x00000000 },
 	})
 end
@@ -163,7 +163,7 @@ local function fetch_details()
 			"port=$(networksetup -listallhardwareports | grep -B1 'Device: "
 				.. interface
 				.. "$' | sed -n 's/^Hardware Port: //p'); "
-				.. "if [ \"$port\" = Wi-Fi ]; then networksetup -listpreferredwirelessnetworks "
+				.. 'if [ "$port" = Wi-Fi ]; then networksetup -listpreferredwirelessnetworks '
 				.. interface
 				.. " | sed -n '2p' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//'; else echo \"$port\"; fi",
 			function(result)
@@ -210,7 +210,7 @@ function mod.load(items, icons, palette)
 	mod.item:set({ update_freq = 30 })
 	mod.item:subscribe({ "wifi_change", "system_woke", "routine" }, update(items, mod.item, icons, palette))
 	mod.item:subscribe("mouse.clicked", function(env)
-		if env.INFO.button == "right" then
+		if env.INFO.button == "left" then
 			popup.toggle(mod.item, fetch_details)
 		else
 			sbar.exec(execs.menubar .. string.format(' -s "%s"', menu_items.wifi))
@@ -222,10 +222,10 @@ function mod.load(items, icons, palette)
 	popup.auto_hide(mod.item)
 
 	mod.hostname:subscribe("mouse.clicked", copy_label_to_clipboard)
-	mod.ip:subscribe("mouse.clicked",       copy_label_to_clipboard)
-	mod.mask:subscribe("mouse.clicked",     copy_label_to_clipboard)
-	mod.router:subscribe("mouse.clicked",   copy_label_to_clipboard)
-	mod.ssid:subscribe("mouse.clicked",     copy_label_to_clipboard)
+	mod.ip:subscribe("mouse.clicked", copy_label_to_clipboard)
+	mod.mask:subscribe("mouse.clicked", copy_label_to_clipboard)
+	mod.router:subscribe("mouse.clicked", copy_label_to_clipboard)
+	mod.ssid:subscribe("mouse.clicked", copy_label_to_clipboard)
 
 	return mod
 end

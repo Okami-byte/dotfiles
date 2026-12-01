@@ -43,7 +43,7 @@ local function update(item, app)
 
 		if label then
 			item:set({
-				icon = { string = app_icons[app] or app_icons["default"] },
+				icon = { string = app_icons[app] or app_icons["Default"] },
 				label = { string = label },
 			})
 		end

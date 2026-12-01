@@ -204,6 +204,19 @@ function mod.load(items, icons, palette)
 	mod.slider:subscribe("mouse.clicked", function(env)
 		sbar.exec(string.format("osascript -e 'set volume output volume %s'", env.PERCENTAGE))
 	end)
+	-- Scroll over the icon or slider to nudge the volume
+	local function scroll(env)
+		local delta = tonumber(env.SCROLL_DELTA) or 0
+		if delta == 0 then
+			return
+		end
+		sbar.exec(
+			'osascript -e "set volume output volume (output volume of (get volume settings) + ' .. delta .. ')"'
+		)
+	end
+	mod.item:subscribe("mouse.scrolled", scroll)
+	mod.slider:subscribe("mouse.scrolled", scroll)
+
 	mod.slider:subscribe({ "mouse.entered", "mouse.exited" }, function(env)
 		mod.slider:set({ slider = { knob = { drawing = env.SENDER == "mouse.entered" } } })
 	end)

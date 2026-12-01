@@ -21,7 +21,7 @@ local function to_superscript(num)
 end
 
 local function to_formatted_icon(app, count)
-	local icon = app_icons[app] or app_icons["default"]
+	local icon = app_icons[app] or app_icons["Default"]
 	local prefix = count > 1 and (to_superscript(count) .. " ") or ""
 	return prefix .. icon
 end
@@ -277,7 +277,7 @@ local function buildIconStrip(app_list)
 	local c = 0
 	for _, app in ipairs(app_list) do
 		if app ~= "" then
-			strip = strip .. (app_icons[app] or app_icons["default"]) .. " "
+			strip = strip .. (app_icons[app] or app_icons["Default"]) .. " "
 			c = c + 1
 		end
 	end

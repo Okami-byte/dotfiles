@@ -3,8 +3,8 @@ local mod = {}
 -- Setup
 function mod.setup(palette)
 	mod.config = { -- global config, can be accessed by items
-		margin = 5,
-		height = 34,
+		margin = 4,
+		height = 36,
 		padding = 12,
 		border = true,
 	}

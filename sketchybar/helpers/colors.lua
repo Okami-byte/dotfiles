@@ -29,7 +29,7 @@ local palettes = {
 	["rose_pine"] = {
 		bar = {
 			background = function(tpf, f)
-				return f(0x161616, 145)
+				return f(0x161616, tpf - 35)
 			end,
 			border = function(tpf, f)
 				return f(0x808080, tpf - 20)
