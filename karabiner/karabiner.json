@@ -5,13 +5,24 @@
             "complex_modifications": {
                 "rules": [
                     {
-                        "description": "right alt + hjkl to arrow keys Vim",
+                        "description": "Change fn + h/j/k/l to arrow keys",
                         "manipulators": [
+                            {
+                                "from": {
+                                    "key_code": "k",
+                                    "modifiers": {
+                                        "mandatory": ["fn"],
+                                        "optional": ["any"]
+                                    }
+                                },
+                                "to": [{ "key_code": "up_arrow" }],
+                                "type": "basic"
+                            },
                             {
                                 "from": {
                                     "key_code": "h",
                                     "modifiers": {
-                                        "mandatory": ["right_alt"],
+                                        "mandatory": ["fn"],
                                         "optional": ["any"]
                                     }
                                 },
@@ -22,7 +33,7 @@
                                 "from": {
                                     "key_code": "j",
                                     "modifiers": {
-                                        "mandatory": ["right_alt"],
+                                        "mandatory": ["fn"],
                                         "optional": ["any"]
                                     }
                                 },
@@ -31,20 +42,9 @@
                             },
                             {
                                 "from": {
-                                    "key_code": "k",
-                                    "modifiers": {
-                                        "mandatory": ["right_alt"],
-                                        "optional": ["any"]
-                                    }
-                                },
-                                "to": [{ "key_code": "up_arrow" }],
-                                "type": "basic"
-                            },
-                            {
-                                "from": {
                                     "key_code": "l",
                                     "modifiers": {
-                                        "mandatory": ["right_alt"],
+                                        "mandatory": ["fn"],
                                         "optional": ["any"]
                                     }
                                 },
@@ -79,7 +79,8 @@
                                 "type": "basic"
                             }
                         ]
-                    }
+                    },
+                    { "eval_js": "// JavaScript should be written in ECMAScript 5.1.\n\nfunction main() {\n  return {\n    description: 'Lock screen and sleep by fn+s (rev 2)',\n    description_notes: ['- Available since Karabiner-Elements 16.0.0.'],\n    maintainers: ['tekezo'],\n    manipulators: [\n      {\n        type: 'basic',\n        from: {\n          key_code: 's',\n          modifiers: {\n            mandatory: ['fn'],\n          },\n        },\n        to: [\n          // Lock Screen\n          { key_code: 'q', modifiers: ['left_command', 'left_control'] },\n\n          // Sleep\n          {\n            software_function: {\n              iokit_power_management_sleep_system: {\n                delay_milliseconds: 1000,\n              },\n            },\n          },\n        ],\n      },\n    ],\n  }\n}\n\nmain()\n" }
                 ]
             },
             "devices": [
