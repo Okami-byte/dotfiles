@@ -1,14 +1,17 @@
-# Rose-Pine
 # vim:fileencoding=utf-8:foldmethod=marker
+
+# : App {{{
+
+[app]
+overall = { bg = "#191724" }
+
+# : }}}
+
 
 # : Manager {{{
 
 [mgr]
 cwd = { fg = "#9ccfd8" }
-
-# Hovered
-hovered         = { reversed = true }
-preview_hovered = { underline = true }
 
 # Find
 find_keyword  = { fg = "#f6c177", bold = true, italic = true, underline = true }
@@ -18,9 +21,9 @@ find_position = { fg = "#c4a7e7", bg = "reset", bold = true, italic = true }
 symlink_target = { italic = true }
 
 # Marker
-marker_copied   = { fg = "#31748f",  bg = "#31748f" }
-marker_cut      = { fg = "#eb6f92",    bg = "#eb6f92" }
-marker_marked   = { fg = "#ebbcba",   bg = "#ebbcba" }
+marker_copied   = { fg = "#31748f", bg = "#31748f" }
+marker_cut      = { fg = "#eb6f92", bg = "#eb6f92" }
+marker_marked   = { fg = "#ebbcba", bg = "#ebbcba" }
 marker_selected = { fg = "#f6c177", bg = "#f6c177" }
 
 # Count
@@ -64,6 +67,17 @@ select_alt  = { fg = "#191724", bg = "#e0def4", bold = true }
 # Unset mode
 unset_main = { fg = "#191724", bg = "#eb6f92", bold = true }
 unset_alt  = { fg = "#191724", bg = "#e0def4", bold = true }
+
+# : }}}
+
+
+# : Indicator of hovered file {{{
+
+[indicator]
+parent  = { reversed = true }
+current = { reversed = true }
+preview = { underline = true }
+padding = { open = "", close = "" }
 
 # : }}}
 
@@ -138,6 +152,10 @@ title_info  = { fg = "#31748f" }
 title_warn  = { fg = "#f6c177" }
 title_error = { fg = "#eb6f92" }
 
+# Icons
+icon_info  = ""
+icon_warn  = ""
+icon_error = ""
 
 # : }}}
 
@@ -147,7 +165,7 @@ title_error = { fg = "#eb6f92" }
 [pick]
 border   = { fg = "#31748f" }
 active   = { fg = "#c4a7e7", bold = true }
-inactive = { fg = "#908caa"}
+inactive = { fg = "#908caa" }
 
 # : }}}
 
@@ -157,7 +175,7 @@ inactive = { fg = "#908caa"}
 [input]
 border   = { fg = "#31748f" }
 title    = { bold = true }
-value    = { fg = "#e0def4"}
+value    = { fg = "#e0def4" }
 selected = { reversed = true }
 
 # : }}}
@@ -170,6 +188,10 @@ border   = { fg = "#31748f" }
 active   = { bg = "#e0def4", fg = "#191724", bold = true }
 inactive = { fg = "#908caa" }
 
+# Icons
+icon_file    = ""
+icon_folder  = ""
+icon_command = ""
 
 # : }}}
 
@@ -178,7 +200,7 @@ inactive = { fg = "#908caa" }
 
 [tasks]
 border  = { fg = "#31748f" }
-title   = { bold = true}
+title   = { bold = true }
 hovered = { fg = "#c4a7e7", bold = true, reversed = true }
 
 # : }}}
@@ -189,7 +211,7 @@ hovered = { fg = "#c4a7e7", bold = true, reversed = true }
 [help]
 on      = { fg = "#9ccfd8" }
 run     = { fg = "#c4a7e7" }
-desc    = { fg = "#f6c177"}
+desc    = { fg = "#f6c177" }
 hovered = { reversed = true, bold = true }
 footer  = { fg = "#191724", bg = "#e0def4" }
 
@@ -200,48 +222,32 @@ footer  = { fg = "#191724", bg = "#e0def4" }
 
 [filetype]
 rules = [
-	# Images
-	{ mime = "image/*", fg = "#c4a7e7" },
+  # Images
+  { mime = "image/*", fg = "#c4a7e7" },
 
-	# Media
-	{ mime = "{audio,video}/*", fg = "#f6c177" },
+  # Media
+  { mime = "{audio,video}/*", fg = "#f6c177" },
 
-	# Archives
-	{ mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#eb6f92" },
+  # Archives
+  { mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#eb6f92" },
 
-	# Documents
-	{ mime = "application/{pdf,doc,rtf}", fg = "#ebbcba" },
+  # Documents
+  { mime = "application/{pdf,doc,rtf}", fg = "#ebbcba" },
 
-	# Empty files
-	# { mime = "inode/empty", fg = "#eb6f92" },
+  # Empty files
+  # { mime = "inode/empty", fg = "#eb6f92" },
 
-	# Special files
-	{ name = "*", is = "orphan", fg = "#191724", bg = "#eb6f92" },
-	{ name = "*", is = "exec"  , fg = "#9ccfd8" },
+  # Special files
+  { url = "*", is = "orphan", fg = "#191724", bg = "#eb6f92" },
+  { url = "*", is = "exec", fg = "#9ccfd8" },
 
-	# Dummy files
-	{ name = "*", is = "dummy",  fg = "#191724", bg = "#eb6f92" },
-	{ name = "*/", is = "dummy", fg = "#191724", bg = "#eb6f92" },
+  # Dummy files
+  { url = "*", is = "dummy", fg = "#191724", bg = "#eb6f92" },
+  { url = "*/", is = "dummy", fg = "#191724", bg = "#eb6f92" },
 
-	# Fallback
-	{ name = "*",  fg = "#e0def4" },
-	{ name = "*/", fg = "#31748f" }
+  # Fallback
+  { url = "*", fg = "#e0def4" },
+  { url = "*/", fg = "#31748f" }
 ]
 
-[icon]
-dirs = [
-{ name = "fox", text = "", fg = "#fe640b" },
-{ name = "Documents", text = "󰈙", fg = "#e0def4" },
-{ name = "Desktop", text = "󰇄", fg = "#11111b" },
-{ name = "Developer", text = "󰲋", fg = "#9ccfd8" },
-{ name = "Downloads", text = "", fg = "#ebbcba" },
-{ name = "Library", text = "", fg = "#D6AF8D" },
-{ name = "Music", text = "󰝚", fg = "#eb6f92" },
-{ name = "Pictures", text = "", fg = "#31748f" },
-{ name = "Movies", text = "󰿎", fg = "#9ccfd8" },
-{ name = "Public", text = "", fg = "#89b4fa" },
-{ name = "Notes", text = "󰎚", fg = "#f6c177" },
-{ name = "YouTube", text = "󰗃", fg = "#e78284" },
-{ name = "mpv", text = "", fg = "#c4a7e7" },
-]
 # : }}}
