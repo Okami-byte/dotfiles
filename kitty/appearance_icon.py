@@ -31,7 +31,8 @@ def _bundle_path() -> str | None:
 def _system_is_dark() -> bool:
     r = subprocess.run(
         ["defaults", "read", "-g", "AppleInterfaceStyle"],
-        capture_output=True, text=True,
+        capture_output=True,
+        text=True,
     )
     return r.stdout.strip() == "Dark"
 
