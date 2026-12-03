@@ -278,6 +278,8 @@ brew "ripgrep"
 brew "rsync"
 # Install Ruby, JRuby, Rubinius, TruffleRuby, or mruby
 brew "ruby-install"
+# Safe, concurrent, practical language (needed for the cargo entries below)
+brew "rust"
 # Intuitive find & replace CLI
 brew "sd"
 # Rich git commit graph in your terminal
@@ -364,6 +366,8 @@ brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 # Simple hotkey-daemon for macOS.
 brew "asmvik/formulae/skhd"
+# A tiling window manager for macOS based on binary space partitioning
+brew "asmvik/formulae/yabai"
 # Keyboard tester in terminal
 brew "bloznelis/tap/kbt"
 # Coding agent with the IDE wired in
@@ -489,7 +493,10 @@ cask "whatsapp"
 cask "xdagiz/tap/xytz"
 # Gecko based web browser
 cask "zen"
+mas "Classic Loan Calculator", id: 6743346144
 mas "Color Picker", id: 1545870783
+mas "Prompt2Go", id: 6747984907
+mas "TestFlight", id: 899247664
 cargo "lazyrsync"
 uv "pylatexenc"
 npm "@a5c-ai/babysitter-pi"
