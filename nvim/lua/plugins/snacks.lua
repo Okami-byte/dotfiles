@@ -298,6 +298,8 @@ return {
       },
       image = {
         enabled = true,
+        -- render-markdown.nvim renders LaTeX; snacks' math images conflict with it
+        math = { enabled = false },
         doc = {
           -- Personally I set this to false, I don't want to render all the
           -- images in the file, only when I hover over them
