@@ -4,7 +4,7 @@ return {
   ---@module 'render-markdown'
   ---@type render.md.UserConfig
 
-  enabled = false,
+  enabled = true,
 
   config = function()
     require("render-markdown").setup({
@@ -22,57 +22,6 @@ return {
       --  lazy:     will attempt to stay up to date with LazyVim configuration
       --  none:     does nothing
       preset = "none",
-      -- Capture groups that get pulled from markdown
-      markdown_query = [[
-        (section) @section
-
-        (atx_heading [
-            (atx_h1_marker)
-            (atx_h2_marker)
-            (atx_h3_marker)
-            (atx_h4_marker)
-            (atx_h5_marker)
-            (atx_h6_marker)
-        ] @heading)
-        (setext_heading) @heading
-
-        (thematic_break) @dash
-
-        (fenced_code_block) @code
-
-        [
-            (list_marker_plus)
-            (list_marker_minus)
-            (list_marker_star)
-        ] @list_marker
-
-        (task_list_marker_unchecked) @checkbox_unchecked
-        (task_list_marker_checked) @checkbox_checked
-
-        (block_quote) @quote
-
-        (pipe_table) @table
-    ]],
-      -- Capture groups that get pulled from quote nodes
-      markdown_quote_query = [[
-        [
-            (block_quote_marker)
-            (block_continuation)
-        ] @quote_marker
-    ]],
-      -- Capture groups that get pulled from inline markdown
-      inline_query = [[
-        (code_span) @code
-
-        (shortcut_link) @shortcut
-
-        [
-            (image)
-            (email_autolink)
-            (inline_link)
-            (full_reference_link)
-        ] @link
-    ]],
       -- The level of logs to write to file: vim.fn.stdpath('state') .. '/render-markdown.log'
       -- Only intended to be used for plugin development / debugging
       log_level = "error",
@@ -110,10 +59,18 @@ return {
         enabled = true,
         render_modes = false,
         converter = { "utftex", "latex2text" },
+        -- Render inline ($...$) and block ($$...$$) formulas
+        inline = true,
+        block = true,
         highlight = "RenderMarkdownMath",
-        position = "center",
+        -- above | below | center (single-line only) | replace (hide source, show formula)
+        position = "replace",
         top_pad = 0,
         bottom_pad = 0,
+      },
+      yaml = {
+        -- Frontmatter: list bullets and "[[wiki links]]"
+        enabled = true,
       },
       html = {
         -- Turn on / off all HTML rendering
@@ -121,6 +78,13 @@ return {
         comment = {
           -- Turn on / off HTML comment concealing
           conceal = false,
+        },
+        -- HTML tags whose start/end are concealed; the default is {} so nothing renders
+        -- unless listed here. scope_highlight is applied to the text between the tags.
+        tag = {
+          u = { scope_highlight = "RenderMarkdownUnderline" },
+          mark = { scope_highlight = "RenderMarkdownMark" },
+          kbd = { icon = "⌨ ", highlight = "RenderMarkdownCodeInline", scope_highlight = "RenderMarkdownCodeInline" },
         },
       },
       on = {
@@ -149,16 +113,17 @@ return {
         -- Replaces '#+' of 'atx_h._marker'
         -- The number of '#' in the heading determines the 'level'
         -- The 'level' is used to index into the array using a cycle
-        icons = { "󰼏 ", "󰎨 ", "󰼑 ", "󰎲 ", "󰼓 ", "󰎴 " },
+        icons = { "󰼏  ", " 󰎨  ", " 󰼑  ", " 󰎲  ", " 󰼓  ", " 󰎴  " },
         -- Added to the sign column if enabled
         -- The 'level' is used to index into the array using a cycle
-        signs = { "󰌖 " },
+        -- Only H1 and H2 get a sign; "" leaves H3-H6 blank (list cycles, so all 6 are needed)
+        signs = { "󰌕 ", "󰌖 ", "", "", "", "" },
         -- Width of the heading background:
         --  block: width of the heading text
         --  full:  full width of the window
         -- Can also be an array of the above values in which case the 'level' is used
         -- to index into the array using a clamp
-        width = "block",
+        width = "full",
         -- Amount of padding to add to the left of headings
         left_pad = 0,
         -- Amount of padding to add to the right of headings when width is 'block'
@@ -282,6 +247,17 @@ return {
         },
         custom = {
           todo = { raw = "[-]", rendered = "󰥔 ", highlight = "RenderMarkdownTodo", scope_highlight = nil },
+          -- [>] [~] [!] match the checkbox states in obsidian.lua
+          progress = { raw = "[/]", rendered = "◐ ", highlight = "RenderMarkdownWarn" },
+          deferred = { raw = "[>]", rendered = " ", highlight = "RenderMarkdownInfo" },
+          cancelled = {
+            raw = "[~]",
+            rendered = "󰰱 ",
+            highlight = "RenderMarkdownDash",
+            scope_highlight = "@markup.strikethrough",
+          },
+          important = { raw = "[!]", rendered = " ", highlight = "RenderMarkdownError" },
+          question = { raw = "[?]", rendered = "? ", highlight = "RenderMarkdownHint" },
         },
         scope_priority = nil,
       },
@@ -323,7 +299,6 @@ return {
         alignment_indicator = "┅",
         head = "RenderMarkdownTableHead",
         row = "RenderMarkdownTableRow",
-        filler = "RenderMarkdownTableFill",
       },
       -- Callouts are a special instance of a 'block_quote' that start with a 'shortcut_link'
       -- Can specify as many additional values as you like following the pattern from any below, such as 'note'
@@ -601,5 +576,20 @@ return {
       -- See 'Custom Handlers' document for more info
       custom_handlers = {},
     })
+
+    local function set_hls()
+      -- The plugin links its groups (RenderMarkdownH1..H6 -> @markup.heading.N, etc.) once
+      -- at load time. `:colorscheme` (run from current-theme.lua after lazy loads) clears
+      -- those links, and rose-pine only defines some of them (e.g. H*Bg, not H*), leaving
+      -- the heading icons/signs uncolored. Re-apply the plugin's default links.
+      pcall(function()
+        require("render-markdown.core.colors").init()
+      end)
+      -- Highlights used by html.tag (u, mark) above; kbd reuses RenderMarkdownCodeInline
+      vim.api.nvim_set_hl(0, "RenderMarkdownUnderline", { underline = true })
+      vim.api.nvim_set_hl(0, "RenderMarkdownMark", { link = "Search" })
+    end
+    set_hls()
+    vim.api.nvim_create_autocmd("ColorScheme", { callback = set_hls })
   end,
 }
