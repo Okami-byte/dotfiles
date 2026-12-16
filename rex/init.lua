@@ -141,14 +141,12 @@ rex.bind(leader .. ">escape", "pane.copy_mode.enter") -- copy-mode
 
 -- ── Popups ────────────────────────────────────────────────────────────
 
-popup_action("popup_omp", "Open omp", { "omp" }, 0.6)
 popup_action("popup_yazi", "Open Yazi", { "yazi" }, 0.7)
 popup_action("popup_shell", "Open Shell", { "fish" }, 0.7)
 popup_action("popup_lazygit", "Open Lazygit", { "lazygit" }, 0.9)
 popup_action("popup_btop", "Open btop", { "btop" }, 0.9)
 popup_action("popup_spotatui", "Open spotatui", { "spotatui" }, 0.8)
 
-rex.bind(leader .. ">ctrl+o", "popup_omp")
 rex.bind(leader .. ">ctrl+y", "popup_yazi")
 rex.bind(leader .. ">ctrl+t", "popup_shell")
 rex.bind(leader .. ">ctrl+g", "popup_lazygit")
