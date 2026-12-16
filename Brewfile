@@ -1,5 +1,4 @@
 tap "1architect/macspace"
-tap "alienator88/cask", "https://github.com/alienator88/homebrew-cask2"
 tap "altalt-org/alt", trusted: true
 tap "anomalyco/tap", trusted: true
 tap "antoniorodr/cronboard", trusted: true
