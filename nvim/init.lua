@@ -28,6 +28,18 @@ require("vim._core.ui2").enable({
   },
 })
 
+-- nvim-treesitter (main) builds parsers with `tree-sitter build`, which calls
+-- plain `cc` unless $CC is set. Hosts like the Synology NAS only have
+-- Homebrew's `gcc`/`zig` and no `cc`, so point CC at whichever exists.
+if vim.env.CC == nil and vim.fn.executable("cc") == 0 then
+  for _, c in ipairs({ "gcc", "clang" }) do
+    if vim.fn.executable(c) == 1 then
+      vim.env.CC = c
+      break
+    end
+  end
+end
+
 -- bootstrap lazy.nvim, LazyVim and your plugins
 require("config.lazy")
 require("current-theme")
