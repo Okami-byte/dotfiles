@@ -216,8 +216,15 @@ end
 
 local function hoverToggle(items)
 	return function(env)
+		local hovering = (env.SENDER == "mouse.entered")
 		for _, v in pairs(items) do
-			v:set({ scroll_texts = (env.SENDER == "mouse.entered") })
+			v:set({ scroll_texts = hovering })
+		end
+		-- sketchybar only starts a scroll every 15th tick of an item's counter, and
+		-- hover resets it only for the item under the mouse. Both lines share one
+		-- hover box, so fire an event that resets both counters.
+		if hovering then
+			sbar.trigger("player_hover")
 		end
 	end
 end
@@ -241,6 +248,10 @@ function mod.load(separator, icons)
 
 	mod.title:subscribe("mouse.clicked", display_player)
 	mod.subtitle:subscribe("mouse.clicked", display_player)
+
+	sbar.add("event", "player_hover")
+	mod.title:subscribe("player_hover", function() end)
+	mod.subtitle:subscribe("player_hover", function() end)
 
 	mod.title:subscribe({ "mouse.entered", "mouse.exited" }, hoverToggle({ mod.title, mod.subtitle }))
 	mod.subtitle:subscribe({ "mouse.entered", "mouse.exited" }, hoverToggle({ mod.title, mod.subtitle }))
