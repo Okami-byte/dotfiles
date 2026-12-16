@@ -12,7 +12,7 @@
 #:schema https://github.com/joshmedeski/sesh/raw/main/sesh.schema.json
 
 blacklist = ["^scratch$", "^_", '^~/\.config(?:/.*)?$']
-cache = true
+multiplexer = "auto"
 separator_aware = true
 dir_length = 2
 
@@ -36,9 +36,19 @@ startup_command = "nvim"
 # Sessions
 
 [default_session]
-startup_command = "nvim"
-startup_command_ignore_dirs = ["~/repos", "~/.config", "/Users/fox"]
+startup_command = "nvim && exit"
 preview_command = "eza --all --icons --color=always {} && echo '---' && git -C {} status --short"
+
+# No startup command in these dirs. sesh has no `startup_command_ignore_dirs`;
+# a [[wildcard]] with disable_startup_command is the supported way. Patterns
+# are exact paths here: use "~/repos/**" to also cover everything below one.
+[[wildcard]]
+pattern = "~"
+disable_startup_command = true
+
+[[wildcard]]
+pattern = "~/.config"
+disable_startup_command = true
 
 # common
 
@@ -63,22 +73,21 @@ icon = "󱙺 "
 path = "~/.claude"
 startup_command = "claude && exit"
 
+# tmux always creates a first window for a session; sesh appends `windows`
+# after it. So the first window is bay-station (renamed here), not an extra.
 [[session]]
-name = "work"
-path = "~/Developer/WorkTools/"
-startup_command = "la"
-preview_command = "bat --style=snip --color=always"
-windows = ["qc","pxe"]
+name = "remote-hosts"
+path = "/Users/fox/.ssh"
+startup_command = "tmux rename-window bay-station && ssh Bay-Station && exit"
+windows = ["vps","prod-1"]
 
 [[window]]
-name = "qc"
-path = "~/Developer/WorkTools/lifecycle-lemur/"
-startup_script = "la"
+name = "vps"
+startup_script = "ssh VPS && exit"
 
 [[window]]
-name = "pxe"
-path = "~/Developer/WorkTools/tools-master/pxe/"
-startup_script = "la"
+name = "prod-1"
+startup_script = "ssh Prod1 && exit"
 
 # configs
 
