@@ -34,7 +34,7 @@ config = fetchConfig(os.getenv("SKETCHYBAR_CONFIG") or "./config.lua", { -- Look
 	window_manager = "yabai",
 	notch_width = 180,
 	cpu_update_freq = 2,
-	agent_mux = "tmux", -- where the agents item reads agent status: "tmux" or "herdr"
+	agent_mux = "rex", -- where the agents item reads agent status: "tmux", "herdr" or "rex"
 	agent_terminal = "kitty", -- app brought forward when clicking an agent row
 	perfbc = true, -- Allow command bundling for improved performance
 	display_groups = {},
@@ -53,6 +53,13 @@ execs = mergeTables({
 	herdr = cmdPath("herdr") or log("lua-main", "No herdr in path"),
 	tmux = cmdPath("tmux") or log("lua-main", "No tmux in path"),
 	sesh = cmdPath("sesh") or log("lua-main", "No sesh in path"),
+	-- rex is only on PATH inside Rex terminals; fall back to the server bundle
+	rex = cmdPath("rex") or (function()
+		local p = os.getenv("HOME")
+			.. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+		local f = io.open(p, "r")
+		return f and f:close() and p
+	end)() or log("lua-main", "No rex in path"),
 }, config.execs)
 
 local colors = require("helpers/colors")

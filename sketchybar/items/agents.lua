@@ -1,4 +1,4 @@
--- Coding-agent status from herdr or tmux (pick with config.agent_mux).
+-- Coding-agent status from herdr, tmux or Rex (pick with config.agent_mux).
 --
 -- Bar: the most urgent status across all agents (blocked > working > done >
 -- idle > unknown) with how many agents are in it. Driven by a watcher that
@@ -6,6 +6,8 @@
 --   herdr: helpers/agent_watch.py listens on herdr's socket (no polling).
 --   tmux:  helpers/agent_watch_tmux.py reads the @agent_status pane option
 --          that helpers/tmux_agent_hook.sh sets from Claude Code hooks.
+--   rex:   helpers/agent_watch_rex.py follows `rex events` and reads the
+--          status agents report to Rex themselves (OSC 7501, no hooks).
 --
 -- Click: popup listing every agent (status, title, folder/session). Clicking
 -- a row focuses that agent and brings the terminal forward.
@@ -17,7 +19,12 @@ local mod = {}
 local popup_width = 300
 local max_rows = 8
 local pane_ids = {} -- row index -> pane id, for click-to-focus
-local sessions = {} -- row index -> tmux session name (tmux backend only)
+local sessions = {} -- row index -> tmux session name / Rex session id
+
+-- Single-quote for sh (the rex binary lives under "Application Support").
+local function shq(s)
+	return "'" .. tostring(s):gsub("'", "'\\''") .. "'"
+end
 
 local function basename(path)
 	return (path or ""):match("([^/]+)/?$") or ""
@@ -88,6 +95,35 @@ backends.tmux = {
 	end,
 }
 
+backends.rex = {
+	available = function()
+		return execs.rex ~= nil
+	end,
+	watcher = "agent_watch_rex.py",
+	watcher_args = function(event_name)
+		return event_name .. ' "$(command -v sketchybar)" ' .. shq(execs.rex)
+	end,
+	list_cmd = function()
+		return "./helpers/agent_watch_rex.py --list " .. shq(execs.rex)
+	end,
+	agents = function(result)
+		return type(result) == "table" and result.agents or {}
+	end,
+	row_label = function(a)
+		local title = (a.title ~= "" and a.title) or a.agent or "agent"
+		return title .. "  ·  " .. ((a.session ~= "" and a.session) or basename(a.cwd))
+	end,
+	-- Focus the agent's pane, switch the Rex app to its session, bring Rex up.
+	focus = function(i)
+		sbar.exec(string.format(
+			"./helpers/agent_watch_rex.py --focus %s %s %s; open -a Rex",
+			shq(sessions[i]),
+			shq(pane_ids[i]),
+			shq(execs.rex)
+		))
+	end,
+}
+
 -- Setup ----------------------------------------------------------------------
 function mod.setup(icons, palette)
 	mod.backend = backends[config.agent_mux] or backends.tmux
@@ -117,14 +153,14 @@ function mod.setup(icons, palette)
 	return mod
 end
 
--- Starts the backend's watcher, killing whichever one (herdr or tmux) ran last.
+-- Starts the backend's watcher, killing whichever one (herdr, tmux, rex) ran last.
 local function startWatcher(event_name)
 	local b = mod.backend
 	sbar.exec(
 		[[
     #SKETCHYBAR_AGENT_WATCH#
     lastpid=$(cat ${TMPDIR}/sketchybar/agent_pids 2> /dev/null || echo 0)
-    if ps -p $lastpid -o command= | grep -E 'agent_watch(_tmux)?\.py' > /dev/null; then
+    if ps -p $lastpid -o command= | grep -E 'agent_watch(_tmux|_rex)?\.py' > /dev/null; then
       kill $lastpid
     fi
     mkdir -p ${TMPDIR}/sketchybar
@@ -185,7 +221,7 @@ local function fillRows()
 			if a then
 				local s = mod.status[a.agent_status] or mod.status.unknown
 				local label = b.row_label(a)
-				pane_ids[i], sessions[i] = a.pane_id, a.session
+				pane_ids[i], sessions[i] = a.pane_id, a.session_id or a.session
 				if i == max_rows and #agents > max_rows then
 					label = string.format("+%d more…", #agents - max_rows + 1)
 					pane_ids[i] = nil
