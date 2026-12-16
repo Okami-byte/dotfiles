@@ -1,5 +1,4 @@
 tap "1architect/macspace"
-tap "alienator88/cask", "https://github.com/alienator88/homebrew-cask2"
 tap "altalt-org/alt", trusted: true
 tap "anomalyco/tap", trusted: true
 tap "antoniorodr/cronboard", trusted: true
@@ -13,7 +12,6 @@ tap "dmtrkovalenko/fff", "https://github.com/dmtrKovalenko/homebrew-fff", truste
 tap "espanso/espanso", trusted: true
 tap "fayazara/tap", trusted: true
 tap "felixkratz/formulae", "https://github.com/FelixKratz/homebrew-formulae", trusted: true
-tap "gromgit/brewtils", trusted: true
 tap "hashicorp/tap", trusted: true
 tap "jackielii/tap", trusted: true
 tap "jesseduffield/lazygit", trusted: true
@@ -310,6 +308,8 @@ brew "stylua"
 brew "superfile"
 # Change macOS audio source from the command-line
 brew "switchaudio-osx"
+# Interactive TUI for Homebrew
+brew "taproom"
 # Rich and complete approach to parallelism in C++
 brew "tbb"
 # Very fast implementation of tldr in Rust
@@ -380,8 +380,6 @@ brew "dmtrkovalenko/fff/fff-mcp"
 brew "felixkratz/formulae/borders"
 # Custom macOS statusbar with shell plugin, interaction and graph support
 brew "felixkratz/formulae/sketchybar"
-# Interactive TUI for Homebrew
-brew "gromgit/brewtils/taproom"
 # Terraform
 brew "hashicorp/tap/terraform", link: false
 # Simple system stats event provider for SketchyBar
