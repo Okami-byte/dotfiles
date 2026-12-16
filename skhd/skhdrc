@@ -6,19 +6,17 @@
 
 
 # SCRIPTS
-# alt - n : $HOME/.dotfiles/wezterm/open_floating_notes.sh
-# alt - t : $HOME/.dotfiles/wezterm/open_scratchpad.sh
 alt - n : $HOME/.dotfiles/kitty/scripts/open_floating_notes.sh
-alt - t : $HOME/.dotfiles/kitty/scripts/open_scratchpad.sh
+# alt - t : $HOME/.dotfiles/kitty/scripts/open_scratchpad.sh
+alt - f : $HOME/.dotfiles/kitty/scripts/window_picker.sh
 
 # Applications
 rcmd - return : open -n -a "kitty"
-# rcmd - return : open -n -a "wezterm"
 
 # change layout of desktop
-lctrl + alt - b : yabai -m space --layout bsp
+lctrl + alt - b : yabai -m space --layout bsp; sketchybar --trigger window_focus
 # lctrl + alt - f : yabai -m space --layout float
-lctrl + alt - s : yabai -m space --layout stack
+lctrl + alt - s : yabai -m space --layout stack; sketchybar --trigger window_focus
 
 # quick restart yabai + skhd
 lctrl + alt - r : $HOME/.dotfiles/scripts/reload_rice.sh
@@ -29,15 +27,19 @@ alt - k : yabai -m window --focus north
 alt - h : yabai -m window --focus west
 alt - l : yabai -m window --focus east
 
-# create desktop
-#TODO: move window and follow focus - uses jq for parsing json (brew install jq)
-#TODO: Figure out space focus after workspace creation. Prveious iteration doesn't work anymore
-cmd + alt - n : yabai -m space --create
+# create space
+cmd + alt - n : yabai -m space --create && yabai -m space --focus last
 
-# destroy desktop
+# destroy space
 cmd + alt - w : yabai -m space --destroy
 
-#change focus between external displays (top and bottom)
+# move back and forth between recent spaces
+alt - 0x32 : yabai -m space --focus recent # alt + `
+
+# promote window to largest
+shift + alt - return : yabai -m window --swap largest
+
+# change focus between external displays (top and bottom)
 alt - u: yabai -m display --focus north
 alt - d: yabai -m display --focus south
 
@@ -52,7 +54,7 @@ shift + alt - y : yabai -m space --mirror y-axis
 shift + alt - x : yabai -m space --mirror x-axis
 
 # toggle window float
-shift + alt - space : yabai -m window --toggle float --grid 4:4:1:1:2:2
+shift + alt - space : yabai -m window --toggle float --grid 4:4:1:1:2:2; sketchybar --trigger window_focus
 
 ## Stacks (shift + ctrl - ...)
 # Add the active window to the window or stack to the {direction}: shift + ctrl - {j, k, l, h}
@@ -66,10 +68,10 @@ alt - p : yabai -m window --focus stack.prev || yabai -m window --focus stack.la
 alt - tab : yabai -m window --focus stack.next || yabai -m window --focus stack.first
 
 # picture-in-picture float (bottom right, small)
-shift + alt - p : yabai -m window --toggle float --grid 8:8:6:6:2:2; yabai -m window --toggle sticky; yabai -m window --layer above
+shift + alt - p : yabai -m window --toggle float --grid 8:8:6:6:2:2; yabai -m window --toggle sticky; yabai -m window --layer above; sketchybar --trigger window_focus
 
 # maximize a window
-shift + alt - m : yabai -m window --toggle zoom-fullscreen
+shift + alt - m : yabai -m window --toggle zoom-fullscreen; sketchybar --trigger window_focus
 
 # balance out tree of windows (resize to occupy same area)
 shift + alt - e : yabai -m space --balance
@@ -96,8 +98,20 @@ lctrl + alt - h : yabai -m window --warp west
 lctrl + alt - l : yabai -m window --warp east
 
 # move window to display top and bottom
-# shift + alt - u : yabai -m window --display west; yabai -m display --focus north;
-# shift + alt - d : yabai -m window --display east; yabai -m display --focus south;
+shift + alt - u : yabai -m window --display north; yabai -m display --focus north;
+shift + alt - d : yabai -m window --display south; yabai -m display --focus south;
+
+# focus space # (yabai reads its live space list, so new spaces work right away;
+# the macOS "Switch to Desktop N" shortcuts only notice new desktops later)
+alt - 1 : yabai -m space --focus 1
+alt - 2 : yabai -m space --focus 2
+alt - 3 : yabai -m space --focus 3
+alt - 4 : yabai -m space --focus 4
+alt - 5 : yabai -m space --focus 5
+alt - 6 : yabai -m space --focus 6
+alt - 7 : yabai -m space --focus 7
+alt - 8 : yabai -m space --focus 8
+alt - 9 : yabai -m space --focus 9
 
 # move window to space #
 shift + alt - 1 : yabai -m window --space 1;
@@ -106,6 +120,53 @@ shift + alt - 3 : yabai -m window --space 3;
 shift + alt - 4 : yabai -m window --space 4;
 shift + alt - 5 : yabai -m window --space 5;
 shift + alt - 6 : yabai -m window --space 6;
+shift + alt - 7 : yabai -m window --space 7;
+shift + alt - 8 : yabai -m window --space 8;
+shift + alt - 9 : yabai -m window --space 9;
 
-:: default : sketchybar --trigger skhd_enabled SKHD_ENABLED=false; sketchybar --trigger request_bg REQUEST_BG=false;
+:: default : sketchybar --trigger skhd_enabled SKHD_ENABLED=false; sketchybar --trigger request_bg REQUEST_BG=false; sketchybar --trigger skhd_mode MODE=default
 :: bg_select : sketchybar --trigger skhd_enabled SKHD_ENABLED=false; sketchybar --trigger request_bg REQUEST_BG=true;
+
+# ── Window mode ───────────────────────────────────────────────────────
+# alt - w enters, esc or alt - w leaves. Single keys, no modifiers to hold.
+# "@" captures all keys while in the mode so stray letters don't get typed.
+# SketchyBar shows a "window" flash next to the front app while it's active.
+:: window @ : sketchybar --trigger skhd_mode MODE=window
+
+alt - w ; window
+window < alt - w ; default
+window < escape ; default
+
+# focus
+window < h : yabai -m window --focus west
+window < j : yabai -m window --focus south
+window < k : yabai -m window --focus north
+window < l : yabai -m window --focus east
+
+# move (warp)
+window < shift - h : yabai -m window --warp west
+window < shift - j : yabai -m window --warp south
+window < shift - k : yabai -m window --warp north
+window < shift - l : yabai -m window --warp east
+
+# resize
+window < ctrl - h : yabai -m window west --resize right:-40:0 2> /dev/null || yabai -m window --resize right:-40:0
+window < ctrl - j : yabai -m window south --resize top:0:-40 2> /dev/null || yabai -m window --resize top:0:-40
+window < ctrl - k : yabai -m window north --resize bottom:0:40 2> /dev/null || yabai -m window --resize bottom:0:40
+window < ctrl - l : yabai -m window east --resize left:40:0 2> /dev/null || yabai -m window --resize left:40:0
+
+# layout
+window < s : yabai -m window --toggle split
+window < f : yabai -m window --toggle float --grid 4:4:1:1:2:2
+window < m : yabai -m window --toggle zoom-fullscreen
+window < e : yabai -m space --balance
+window < r : yabai -m space --rotate 270
+window < return : yabai -m window --swap largest
+
+# send window to space (stays here)
+window < 1 : yabai -m window --space 1
+window < 2 : yabai -m window --space 2
+window < 3 : yabai -m window --space 3
+window < 4 : yabai -m window --space 4
+window < 5 : yabai -m window --space 5
+window < 6 : yabai -m window --space 6
