@@ -60,6 +60,44 @@ local palettes = {
 		},
 	},
 
+	-- Light counterpart of rose_pine, taken from kitty/light-theme.auto.conf
+	["rose_pine_dawn"] = {
+		bar = {
+			background = function(tpf, f)
+				return f(0xfaf4ed, tpf - 35) -- base
+			end,
+			border = function(tpf, f)
+				return f(0xcecacd, tpf - 20) -- highlight high
+			end,
+		},
+		text = {
+			primary = 0xff575279, -- text
+			subtle = 0xff797593, -- subtle
+			muted = 0xff9893a5, -- muted
+		},
+		zone = {
+			background = function(tpf, f)
+				return f(0xf2e9e1, tpf - 50) -- overlay
+			end,
+			border = function(tpf, f)
+				return f(0xdfdad9, tpf - 20) -- highlight med
+			end,
+			overlay = 0xffdfdad9, -- highlight med
+		},
+		popup = {
+			background = 0xfffffaf3, -- surface
+		},
+		colors = {
+			red = 0xffb4637a, -- love
+			orange = 0xffd7827e, -- rose
+			yellow = 0xffea9d34, -- gold
+			blue = 0xff286983, -- pine
+			cyan = 0xff56949f, -- foam
+			purple = 0xff907aa9, -- iris
+			black = 0xfff2e9e1,
+		},
+	},
+
 	["catppuccin_mocha"] = {
 		bar = {
 			background = function(tpf, f)
@@ -304,7 +342,25 @@ function mod.getColorPalette(name, base_tpf)
 	if not palette then
 		error("Unknown palette: " .. name)
 	end
-	return resolvePalette(palette, base_tpf)
+	local resolved = resolvePalette(palette, base_tpf)
+	-- Popups were hardcoded dark; light palettes override this
+	resolved.popup = resolved.popup or {}
+	resolved.popup.background = resolved.popup.background or 0xff101010
+	return resolved
+end
+
+-- Returns true when macOS is in dark mode
+function mod.isDarkMode()
+	return shellEval("defaults read -g AppleInterfaceStyle 2>/dev/null") == "Dark"
+end
+
+-- Picks the palette name from config: auto switching uses theme_dark/theme_light,
+-- otherwise the fixed `theme` is used
+function mod.resolveThemeName(cfg)
+	if cfg.auto_theme then
+		return mod.isDarkMode() and cfg.theme_dark or cfg.theme_light
+	end
+	return cfg.theme
 end
 
 return mod

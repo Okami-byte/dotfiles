@@ -196,7 +196,7 @@ function mod.load(items, icons, palette)
 	mod.item:set({
 		popup = {
 			background = {
-				color = 0xff101010,
+				color = palette.popup.background,
 				corner_radius = 10,
 				border_width = 1,
 				border_color = palette.zone.border,
