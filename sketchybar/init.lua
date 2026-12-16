@@ -18,7 +18,10 @@ menu_items = {
 
 -- Fetch config with given defaults
 config = fetchConfig(os.getenv("SKETCHYBAR_CONFIG") or "./config.lua", { -- Look & feel
-	theme = "rose_pine",
+	theme = "rose_pine", -- used when auto_theme is false
+	auto_theme = false, -- follow macOS light/dark mode
+	theme_dark = "rose_pine",
+	theme_light = "rose_pine_dawn",
 	transparency = true,
 	bar_look = "default",
 	font = "SF Pro",
@@ -52,7 +55,8 @@ execs = mergeTables({
 	sesh = cmdPath("sesh") or log("lua-main", "No sesh in path"),
 }, config.execs)
 
-local palette = require("helpers/colors").getColorPalette(config.theme, config.transparency and 180 or 1000) -- Put a huge alpha value to prevent adjusts
+local colors = require("helpers/colors")
+local palette = colors.getColorPalette(colors.resolveThemeName(config), config.transparency and 180 or 1000) -- Put a huge alpha value to prevent adjusts
 local icons = require("helpers/icons")
 
 -- Configure bar properties
@@ -63,3 +67,16 @@ local items = require("items").setup(bar, zones, icons, palette)
 bar.load()
 items.load(zones, icons, palette)
 zones.load(icons)
+
+-- Reload the bar when macOS switches between light and dark mode, so the
+-- palette is picked again from theme_light / theme_dark
+if config.auto_theme then
+	sbar.add("event", "appearance_change", "AppleInterfaceThemeChangedNotification")
+	local watcher = sbar.add("item", "appearance_watcher", { drawing = false, updates = true })
+	watcher:subscribe("appearance_change", function()
+		-- Short delay so the new AppleInterfaceStyle value is readable on reload
+		sbar.delay(0.5, function()
+			sbar.exec("sketchybar --reload")
+		end)
+	end)
+end
