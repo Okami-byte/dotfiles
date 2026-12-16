@@ -219,3 +219,7 @@ rex.bind(leader .. ">w", "sesh_worktree")
 rex.bind(leader .. ">shift+w", "sesh_windows")
 rex.bind(leader .. ">shift+o", "sesh_url")
 rex.bind(leader .. ">shift+l", "sesh_last")
+
+-- ── Shell history ─────────────────────────────────────────────────────
+
+dofile(home .. "/.config/rex/history.lua") -- prefix ctrl+h

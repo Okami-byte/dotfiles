@@ -1,6 +1,6 @@
 -- Shell history picker for Rex
 --
--- Ctrl-H opens a floating fzf list of the focused pane's shell history and
+-- prefix ctrl+h opens a floating fzf list of the focused pane's shell history and
 -- types the chosen command into that pane without running it.
 --
 --   * Detects zsh, bash, or fish from the pane's process tree.
@@ -9,12 +9,7 @@
 --   * The floating window title is the detected shell, e.g. "zsh history".
 --   * fzf chrome stays stock; optional bat coloring uses the terminal palette.
 --
--- Install:
---   1. Save this as ~/.config/rex/history.lua
---   2. In init.lua add:
---        local dir = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
---        dofile(dir .. "/rex/history.lua")
---   3. Run: rex config reload
+-- Loaded from init.lua with dofile.
 --
 -- Requires fzf. bat is optional, used only when HIGHLIGHT is true. The picker
 -- itself runs under sh; zsh, bash, and fish are only invoked to read their own
@@ -22,7 +17,7 @@
 --
 -- Change KEY, FLOAT_BOUNDS, HISTORY_SIZE, or HIGHLIGHT below to taste.
 
-local KEY = "ctrl+h"
+local KEY = "ctrl+a>ctrl+h" -- prefix ctrl+h (init.lua's leader is ctrl+a)
 local FLOAT_BOUNDS = { x = 0.08, y = 0.08, w = 0.84, h = 0.62 }
 local HISTORY_SIZE = 50000
 -- Color command rows with bat when it is installed. false keeps them plain.
