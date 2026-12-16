@@ -248,16 +248,16 @@ return {
         custom = {
           todo = { raw = "[-]", rendered = "󰥔 ", highlight = "RenderMarkdownTodo", scope_highlight = nil },
           -- [>] [~] [!] match the checkbox states in obsidian.lua
-          progress = { raw = "[/]", rendered = "◐ ", highlight = "RenderMarkdownWarn" },
-          deferred = { raw = "[>]", rendered = " ", highlight = "RenderMarkdownInfo" },
+          progress = { raw = "[/]", rendered = "󱎖 ", highlight = "RenderMarkdownWarn" },
+          deferred = { raw = "[>]", rendered = " ", highlight = "RenderMarkdownInfo" },
           cancelled = {
             raw = "[~]",
-            rendered = "󰰱 ",
+            rendered = "󰍶 ",
             highlight = "RenderMarkdownDash",
             scope_highlight = "@markup.strikethrough",
           },
           important = { raw = "[!]", rendered = " ", highlight = "RenderMarkdownError" },
-          question = { raw = "[?]", rendered = "? ", highlight = "RenderMarkdownHint" },
+          question = { raw = "[?]", rendered = "󰋗 ", highlight = "RenderMarkdownHint" },
         },
         scope_priority = nil,
       },

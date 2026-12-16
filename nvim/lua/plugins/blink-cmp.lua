@@ -3,7 +3,16 @@ return {
   enabled = true,
   version = "v1.*",
   dependencies = {
-    "L3MON4D3/LuaSnip",
+    {
+      "L3MON4D3/LuaSnip",
+      dependencies = { "rafamadriz/friendly-snippets" },
+      -- The `snippets` source uses LuaSnip (opts.snippets.preset below), and
+      -- LuaSnip starts out empty: load friendly-snippets' VS Code snippets
+      -- (markdown tables, code blocks, callouts, ... and every other language).
+      config = function()
+        require("luasnip.loaders.from_vscode").lazy_load()
+      end,
+    },
     "rafamadriz/friendly-snippets",
     "mikavilpas/blink-ripgrep.nvim",
   },
