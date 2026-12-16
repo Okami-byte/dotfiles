@@ -16,6 +16,7 @@ local overrides = {
 	["Yandex Music"] = ":yandex_music:",
 	["tauonmb"] = ":netease_music:",
 	["小红书"] = ":apple_books:",
+	["MailCraft"] = ":microsoft_outlook:",
 }
 
 for app, icon in pairs(overrides) do
