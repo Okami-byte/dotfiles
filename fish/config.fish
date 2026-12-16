@@ -50,9 +50,9 @@ function fish_user_key_bindings
     bind -M insert shift-tab complete
 end
 set fish_vi_force_cursor 1
-set fish_cursor_default block
-set fish_cursor_insert line
-set fish_cursor_replace_one underscore
+set fish_cursor_default block blink
+set fish_cursor_insert line blink
+set fish_cursor_replace_one underscore blink
 
 # --- Paths ---
 
