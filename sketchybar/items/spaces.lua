@@ -108,6 +108,7 @@ function mod.setup(bar, zones, palette)
 		},
 	}
 
+	mod.palette = palette
 	mod.space_count = 15
 	mod.items = {}
 	return mod
@@ -268,6 +269,9 @@ local function loadYabaiSpaces(zones)
 	end)
 
 	require("helpers.front_app").attach(mod.items["front_app"])
+
+	-- Layout flash to the right of the front app (bsp / stack / float / zoom)
+	mod.items["yabai_state"] = require("items.yabai_state").attach(mod.palette)
 end
 
 -- ─── Aerospace ───────────────────────────────────────────────────────────────
