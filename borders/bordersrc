@@ -6,7 +6,7 @@ options=(
   hidpi=on
   # active_color=0xff89dceb # Catppuccin Mocha - Glow
   # active_color=0xffeba0ac # Catppuccin Mocha - Maroon
-  active_color="gradient(top_right=0xff89dceb,bottom_left=0xffeba0ac)"
+  active_color="gradient(top_right=0xff31748f,bottom_left=0xffeb6f92)"
   blur_radius=64
 )
 
