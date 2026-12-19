@@ -36,13 +36,26 @@ return {
           },
         },
       },
-      pyrefly = {},
+      -- python: ty for types/hover/completion, ruff for lint + formatting
+      ty = {},
+      ruff = {
+        cmd_env = { RUFF_TRACE = "messages" },
+        init_options = { settings = { logLevel = "error" } },
+      },
       html = {},
       ts_ls = {},
       cssls = {},
       marksman = {},
       svelte = {},
       emmet_ls = {},
+    },
+    setup = {
+      -- hover comes from ty; ruff's would duplicate it
+      ruff = function()
+        Snacks.util.lsp.on({ name = "ruff" }, function(_, client)
+          client.server_capabilities.hoverProvider = false
+        end)
+      end,
     },
   },
 }
