@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Start (or rejoin) the "home" tmux session with a cute random name,
+# like Rex does: "cucumber-melon", "cherry-dynamite".
+#
+# The fish `sesh` wrapper calls this for `sesh connect .` run in $HOME.
+# The home session is tagged with the tmux option @sesh_home so a second
+# `sesh connect .` rejoins it instead of making another one.
+# Pass --new to always make a fresh session.
+set -euo pipefail
+
+flavors=(
+  apple apricot banana basil berry biscuit blueberry butter cactus caramel
+  cherry chili cinnamon citrus clover cocoa coconut cookie cucumber
+  daisy dumpling fig ginger grape guava hazelnut honey jasmine kiwi lavender
+  lemon lime mango maple marshmallow melon mint mochi muffin nectar nutmeg
+  olive orange papaya peach peanut pear pepper pickle pistachio plum
+  pomelo popcorn pretzel pumpkin quince radish raspberry saffron sesame
+  sorbet strawberry sugar taffy tangerine toffee truffle tulip vanilla
+  waffle walnut
+)
+things=(
+  avalanche bandit blizzard bonanza boogie breeze bubble cannon cascade
+  comet cyclone dazzle disco dynamite echo fiesta firework fizz galaxy
+  geyser glitter gremlin hurricane jamboree jetpack jubilee lightning
+  meteor mirage monsoon nebula noodle parade pinball pixel pogo pulsar
+  quasar racket riot rocket rumble shimmer sizzle sparkle stampede
+  starlight storm sunburst supernova thunder tornado tsunami turbo
+  twister vortex wobble yodel zeppelin zigzag
+)
+
+cute_name() {
+  local name
+  while :; do
+    name="${flavors[RANDOM % ${#flavors[@]}]}-${things[RANDOM % ${#things[@]}]}"
+    tmux has-session -t "=$name" 2>/dev/null || break
+  done
+  printf '%s\n' "$name"
+}
+
+home_session() {
+  tmux list-sessions -F '#{session_name}	#{@sesh_home}' 2>/dev/null |
+    awk -F'\t' '$2 == "1" { print $1; exit }'
+}
+
+name=""
+[[ "${1:-}" == "--new" ]] || name="$(home_session)"
+
+if [[ -z "$name" ]]; then
+  name="$(cute_name)"
+  tmux new-session -d -s "$name" -c "$HOME" \; set-option @sesh_home 1
+fi
+
+exec sesh connect "$name"
