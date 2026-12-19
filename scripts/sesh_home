@@ -37,8 +37,10 @@ cute_name() {
   printf '%s\n' "$name"
 }
 
+# With no tmux server running, list-sessions fails; under pipefail that
+# would end the script silently, so treat it as "no home session yet".
 home_session() {
-  tmux list-sessions -F '#{session_name}	#{@sesh_home}' 2>/dev/null |
+  { tmux list-sessions -F '#{session_name}	#{@sesh_home}' 2>/dev/null || true; } |
     awk -F'\t' '$2 == "1" { print $1; exit }'
 }
 
