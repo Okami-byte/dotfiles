@@ -384,7 +384,14 @@ vim.keymap.set("n", "<CR>", function()
   if foldlevel == 0 then
     vim.notify("No fold found", vim.log.levels.INFO)
   else
-    vim.cmd("normal! za")
+    -- crease's toggle picks the region (e.g. `} else {` folds the else branch);
+    -- fall back to Vim's own if crease isn't loaded
+    local ok, ranges = pcall(require, "crease.ranges")
+    if ok then
+      ranges.toggle(vim.v.count1)
+    else
+      vim.cmd("normal! za")
+    end
   end
 end, { desc = "[P]Toggle fold" })
 
