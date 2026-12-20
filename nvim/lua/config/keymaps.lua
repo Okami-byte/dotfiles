@@ -384,102 +384,95 @@ vim.keymap.set("n", "<CR>", function()
   if foldlevel == 0 then
     vim.notify("No fold found", vim.log.levels.INFO)
   else
-    vim.cmd("normal! za")
+    -- crease's toggle picks the region (e.g. `} else {` folds the else branch);
+    -- fall back to Vim's own if crease isn't loaded
+    local ok, ranges = pcall(require, "crease.ranges")
+    if ok then
+      ranges.toggle(vim.v.count1)
+    else
+      vim.cmd("normal! za")
+    end
   end
 end, { desc = "[P]Toggle fold" })
 
-local function set_foldmethod_expr()
-  -- These are lazyvim.org defaults but setting them just in case a file
-  -- doesn't have them set
-  if vim.fn.has("nvim-0.10") == 1 then
-    vim.opt.foldmethod = "expr"
-    vim.opt.foldexpr = "v:lua.require'lazyvim.util'.ui.foldexpr()"
-    vim.opt.foldtext = ""
-  else
-    vim.opt.foldmethod = "indent"
-    vim.opt.foldtext = "v:lua.require'lazyvim.util'.ui.foldtext()"
-  end
-  vim.opt.foldlevel = 99
-end
+-- Markdown heading folds. The folds themselves come from crease.nvim (one per
+-- section, from marksman or the treesitter parser); these keymaps close the
+-- sections of every heading at or below a given level.
 
--- Function to fold all headings of a specific level
-local function fold_headings_of_level(level)
-  -- Move to the top of the file
-  vim.cmd("normal! gg")
-  -- Get the total number of lines
-  local total_lines = vim.fn.line("$")
-  for line = 1, total_lines do
-    -- Get the content of the current line
-    local line_content = vim.fn.getline(line)
-    -- "^" -> Ensures the match is at the start of the line
-    -- string.rep("#", level) -> Creates a string with 'level' number of "#" characters
-    -- "%s" -> Matches any whitespace character after the "#" characters
-    -- So this will match `## `, `### `, `#### ` for example, which are markdown headings
-    if line_content:match("^" .. string.rep("#", level) .. "%s") then
-      -- Move the cursor to the current line
-      vim.fn.cursor(line, 1)
-      -- Fold the heading if it matches the level
-      if vim.fn.foldclosed(line) == -1 then
-        vim.cmd("normal! za")
-      end
+-- Heading lines of the current buffer at `min_level` or deeper, deepest first,
+-- read from the treesitter tree so `#` lines inside code blocks are skipped.
+local function markdown_heading_lines(min_level)
+  local ok, parser = pcall(vim.treesitter.get_parser, 0, "markdown")
+  if not ok or not parser then
+    return nil
+  end
+  local root = parser:parse()[1]:root()
+  local query = vim.treesitter.query.parse("markdown", "(atx_heading) @heading")
+  local headings = {}
+  for _, node in query:iter_captures(root, 0) do
+    local marker = node:child(0)
+    local level = marker and tonumber(marker:type():match("^atx_h(%d)_marker$"))
+    if level and level >= min_level then
+      table.insert(headings, { line = node:start() + 1, level = level })
     end
   end
+  table.sort(headings, function(a, b)
+    return a.level > b.level
+  end)
+  return headings
 end
 
-local function fold_markdown_headings(levels)
-  set_foldmethod_expr()
-  -- I save the view to know where to jump back after folding
-  local saved_view = vim.fn.winsaveview()
-  for _, level in ipairs(levels) do
-    fold_headings_of_level(level)
+-- Close the fold of the section that starts on `line`. If the heading has no
+-- fold of its own (an empty section), the close lands on the parent section:
+-- open that again.
+local function close_section(line)
+  vim.api.nvim_win_set_cursor(0, { line, 0 })
+  local ok, ranges = pcall(require, "crease.ranges")
+  if ok then
+    ranges.close(1)
+  else
+    pcall(vim.cmd, "normal! zc")
   end
-  vim.cmd("nohlsearch")
-  -- Restore the view to jump to where I was
+  local closed = vim.fn.foldclosed(line)
+  if closed ~= -1 and closed ~= line then
+    vim.cmd("normal! zo")
+  end
+end
+
+local function fold_markdown_headings(min_level)
+  local headings = markdown_heading_lines(min_level)
+  if not headings then
+    vim.notify("No markdown treesitter parser for this buffer", vim.log.levels.WARN)
+    return
+  end
+  -- Save the view to jump back to where I was after folding
+  local saved_view = vim.fn.winsaveview()
+  vim.cmd("normal! zR") -- start from everything open
+  for _, heading in ipairs(headings) do
+    close_section(heading.line)
+  end
   vim.fn.winrestview(saved_view)
 end
 
--- Keymap for unfolding markdown headings of level 2 or above
 vim.keymap.set("n", "<leader>mfu", function()
-  -- Reloads the file to reflect the changes
-  vim.cmd("edit!")
-  vim.cmd("normal! zR") -- Unfold all headings
-end, { desc = "[P]Unfold all headings level 2 or above" })
-
--- Keymap for folding markdown headings of level 1 or above
-vim.keymap.set("n", "<leader>mfj", function()
-  -- Reloads the file to refresh folds, otherwise you have to re-open neovim
-  vim.cmd("edit!")
-  -- Unfold everything first or I had issues
   vim.cmd("normal! zR")
-  fold_markdown_headings({ 6, 5, 4, 3, 2, 1 })
+end, { desc = "[P]Unfold all headings" })
+
+vim.keymap.set("n", "<leader>mfj", function()
+  fold_markdown_headings(1)
 end, { desc = "[P]Fold all headings level 1 or above" })
 
--- Keymap for folding markdown headings of level 2 or above
 -- I know, it reads like "madafaka" but "k" for me means "2"
 vim.keymap.set("n", "<leader>mfk", function()
-  -- Reloads the file to refresh folds, otherwise you have to re-open neovim
-  vim.cmd("edit!")
-  -- Unfold everything first or I had issues
-  vim.cmd("normal! zR")
-  fold_markdown_headings({ 6, 5, 4, 3, 2 })
+  fold_markdown_headings(2)
 end, { desc = "[P]Fold all headings level 2 or above" })
 
--- Keymap for folding markdown headings of level 3 or above
 vim.keymap.set("n", "<leader>mfl", function()
-  -- Reloads the file to refresh folds, otherwise you have to re-open neovim
-  vim.cmd("edit!")
-  -- Unfold everything first or I had issues
-  vim.cmd("normal! zR")
-  fold_markdown_headings({ 6, 5, 4, 3 })
+  fold_markdown_headings(3)
 end, { desc = "[P]Fold all headings level 3 or above" })
 
--- Keymap for folding markdown headings of level 4 or above
 vim.keymap.set("n", "<leader>mf;", function()
-  -- Reloads the file to refresh folds, otherwise you have to re-open neovim
-  vim.cmd("edit!")
-  -- Unfold everything first or I had issues
-  vim.cmd("normal! zR")
-  fold_markdown_headings({ 6, 5, 4 })
+  fold_markdown_headings(4)
 end, { desc = "[P]Fold all headings level 4 or above" })
 
 -------------------------------------------------------------------------------
