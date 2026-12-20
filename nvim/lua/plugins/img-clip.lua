@@ -35,9 +35,20 @@ return {
       --   return vim.fn.expand("%:t:r") .. "-img"
       -- end,
 
-      -- Conditional dir_path based on skitty mode
-      dir_path = vim.g.neovim_mode == "skitty" and "img" or function()
-        return vim.fn.expand("%:t:r") .. "-img"
+      -- Notes in the vault (~/Notes) put images in the vault's shared image
+      -- folder, the same one obsidian.nvim and the Obsidian app use, as a path
+      -- relative to the note. Anywhere else, a `<note>-img` folder next to it.
+      dir_path = function()
+        -- Resolved: ~/Notes is a symlink into iCloud, and obsidian.nvim opens
+        -- notes by their real path.
+        local vault = vim.uv.fs_realpath(vim.fn.expand("~/Notes")) or ""
+        local dir = vim.uv.fs_realpath(vim.fn.expand("%:p:h")) or vim.fn.expand("%:p:h")
+        if dir ~= vault and not vim.startswith(dir, vault .. "/") then
+          return vim.fn.expand("%:t:r") .. "-img"
+        end
+        local rel = dir:sub(#vault + 2) -- "" for a note at the vault root
+        local depth = rel == "" and 0 or select(2, rel:gsub("/", "")) + 1
+        return string.rep("../", depth) .. "99 - Meta/assets/imgs"
       end,
 
       -- If you want to get prompted for the filename when pasting an image
