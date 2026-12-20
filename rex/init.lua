@@ -110,7 +110,7 @@ rex.action({
 	end,
 })
 
-rex.bind(leader .. ">ctrl+c", "tab_new_home") -- new-window -c $HOME
+rex.bind(leader .. ">ctrl+c", "client.tab.new") -- new-window (built-in, app follows the new tab)
 rex.bind(leader .. ">ctrl+a", "client.navigate.back") -- last-window
 rex.bind(leader .. ">p", "client.tab.previous") -- previous-window
 rex.bind(leader .. ">n", "client.tab.next") -- next-window
@@ -187,8 +187,9 @@ rex.action({
 	name = "sesh_windows",
 	title = "Sesh Window Picker",
 	category = "Sessions",
-	run = function()
-		popup({ scripts .. "/sesh_window_picker.sh" }, 1)
+	run = function(ctx)
+		-- SESH_REX_CLIENT tells the script which Rex app to move to the chosen tab.
+		popup({ "env", "SESH_REX_CLIENT=" .. (ctx.client_id or ""), scripts .. "/sesh_window_picker.sh" }, 1)
 	end,
 })
 
