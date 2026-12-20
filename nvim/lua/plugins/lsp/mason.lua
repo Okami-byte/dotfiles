@@ -20,7 +20,7 @@ return {
       -- language servers for mason to install (lspconfig names). LazyVim also
       -- installs every server declared in lsp.lua.
       ensure_installed = {
-        "ts_ls",
+        "vtsls",
         "html",
         "cssls",
         "tailwindcss",

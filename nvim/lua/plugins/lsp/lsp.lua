@@ -43,11 +43,26 @@ return {
         init_options = { settings = { logLevel = "error" } },
       },
       html = {},
-      ts_ls = {},
       cssls = {},
-      marksman = {},
       svelte = {},
       emmet_ls = {},
+      -- typescript: vtsls only (ts_ls would duplicate completions/diagnostics)
+      vtsls = {},
+      ts_ls = { enabled = false },
+      -- markdown: marksman for headings/links/wikilinks; obsidian.nvim covers
+      -- the vault features (daily notes, backlinks, tags). Re-enable oxide
+      -- if something from it turns out to be missing.
+      marksman = {},
+      markdown_oxide = { enabled = false },
+      -- installed in Mason; listed so they are on by choice, not by accident
+      bashls = {},
+      jsonls = {},
+      yamlls = {},
+      dockerls = {},
+      docker_compose_language_service = {},
+      gh_actions_ls = {},
+      terraformls = {},
+      tflint = {},
     },
     setup = {
       -- hover comes from ty; ruff's would duplicate it
