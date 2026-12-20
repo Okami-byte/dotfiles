@@ -46,13 +46,3 @@ local ensure_center_layout = function(ev)
 end
 
 vim.api.nvim_create_autocmd("User", { pattern = "MiniFilesWindowUpdate", callback = ensure_center_layout })
-
--- Prose: no hard wrapping. 'textwidth' 80 (options.lua) plus the "t" in
--- 'formatoptions' broke lines while typing, and Obsidian shows each break as a
--- new line. 'wrap' + 'linebreak' still wrap long lines on screen at word ends.
-vim.api.nvim_create_autocmd("FileType", {
-  pattern = "markdown",
-  callback = function()
-    vim.opt_local.textwidth = 0
-  end,
-})
