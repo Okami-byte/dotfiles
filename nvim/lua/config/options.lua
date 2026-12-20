@@ -15,6 +15,9 @@ local function get_buffer_count()
   end
   return count
 end
+-- Looked up once: the winbar redraws on every buffer/window switch, and
+-- running `hostname` each time started a process per switch.
+local hostname = vim.fn.hostname()
 -- Function to update the winbar
 local function update_winbar()
   local home_replaced = get_winbar_path()
@@ -26,7 +29,7 @@ local function update_winbar()
     .. "%#WinBar1#"
     .. home_replaced
     .. "%*%=%#WinBar2#"
-    .. vim.fn.systemlist("hostname")[1]
+    .. hostname
 end
 -- Autocmd to update the winbar on BufEnter and WinEnter events
 vim.api.nvim_create_autocmd({ "BufEnter", "WinEnter" }, {
