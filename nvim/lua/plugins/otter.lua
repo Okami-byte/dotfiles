@@ -89,7 +89,7 @@ return {
   config = function()
     -- Workaround for an otter bug: its completionItem/resolve handler does
     -- `ctx.params.data.uri = ...`, which errors when a server sends `data` as
-    -- a string (pyrefly/ty do), so the docs popup for those items fails.
+    -- a string (ty does), so the docs popup for those items fails.
     -- Hide a non-table `data` from the handler, then put it back.
     local handlers = require("otter.lsp.handlers")
     local method = vim.lsp.protocol.Methods.completionItem_resolve
