@@ -9,36 +9,28 @@ return {
   cmd = {
     "Obsidian",
   },
+  -- <leader>o: notes. Each runs :Obsidian, which loads the plugin, so they
+  -- work from any buffer (today's note from a code file, for example).
+  keys = {
+    { "<leader>od", "<cmd>Obsidian today<cr>", desc = "Daily note (today)" },
+    { "<leader>oy", "<cmd>Obsidian yesterday<cr>", desc = "Daily note (yesterday)" },
+    { "<leader>on", "<cmd>Obsidian new<cr>", desc = "New note (inbox)" },
+    { "<leader>oN", "<cmd>Obsidian new_from_template<cr>", desc = "New note from template" },
+    { "<leader>ot", "<cmd>Obsidian template<cr>", desc = "Insert template" },
+    { "<leader>of", "<cmd>Obsidian quick_switch<cr>", desc = "Find note" },
+    { "<leader>os", "<cmd>Obsidian search<cr>", desc = "Search notes" },
+    { "<leader>ob", "<cmd>Obsidian backlinks<cr>", desc = "Backlinks" },
+    { "<leader>oo", "<cmd>Obsidian open<cr>", desc = "Open in Obsidian app" },
+  },
   opts = {
 
+    -- One workspace. Sub-folders of ~/Notes listed as workspaces were never
+    -- picked (~/Notes matched first), and switching to one by hand would put
+    -- daily notes in <sub-folder>/04 - Daily.
     workspaces = {
       {
         name = "notes",
         path = "~/Notes",
-      },
-      {
-        name = "projects",
-        path = "~/Notes/01 - Projects",
-      },
-      {
-        name = "eductation",
-        path = "~/Notes/02 - Areas/Education",
-      },
-      {
-        name = "it",
-        path = "~/Notes/02 - Areas/DevOps",
-      },
-      {
-        name = "career",
-        path = "~/Notes/02 - Areas/Career",
-      },
-      {
-        name = "spirituality",
-        path = "~/Notes/02 - Areas/Spirituality",
-      },
-      {
-        name = "personal",
-        path = "~/Notes/02 - Areas/Personal",
       },
     },
 
@@ -59,6 +51,7 @@ return {
     -- Where to put new notes. Valid options are
     --  * "current_dir" - put new notes in same directory as the current buffer.
     --  * "notes_subdir" - put new notes in the default notes subdirectory.
+    notes_subdir = "00 - Inbox",
     new_notes_location = "notes_subdir",
 
     note_id_func = function(title)
@@ -122,27 +115,6 @@ return {
         end,
       },
     },
-
-    -- Optional, by default when you use `:Obsidian followlink` on a link to an external
-    -- URL it will be ignored but you can customize this behavior here.
-    vim_ui_open =
-      -- Optional, by default when you use `:Obsidian followlink` on a link to an image
-      -- file it will be ignored but you can customize this behavior here.
-      ---@param img string
-      vim_ui_open == function(img)
-        vim.fn.jobstart({ "qlmanage", "-p", img }) -- Mac OS quick look preview
-        -- vim.fn.jobstart({"xdg-open", url})  -- linux
-        -- vim.cmd(':silent exec "!start ' .. url .. '"') -- Windows
-      end,
-
-    ---@param url string
-    function(url)
-      -- Open the URL in the default web browser.
-      vim.fn.jobstart({ "open", url }) -- Mac OS
-      -- vim.fn.jobstart({"xdg-open", url})  -- linux
-      -- vim.cmd(':silent exec "!start ' .. url .. '"') -- Windows
-      -- vim.ui.open(url) -- need Neovim 0.10.0+
-    end,
 
     open = {
       func = function(uri)
