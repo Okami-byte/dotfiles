@@ -7,3 +7,7 @@
 -- restored by :restart or a session got their filetype before the autocmd
 -- existed and kept textwidth 80.
 vim.bo.textwidth = 0
+
+-- Spell check. LazyVim turns it on for markdown with an autocmd, which misses
+-- these same early buffers (the skhd daily-note window had it off).
+vim.opt_local.spell = true
