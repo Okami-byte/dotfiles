@@ -19,6 +19,20 @@ vim.keymap.set("n", "<leader><right>", ":vertical resize -20<cr>")
 vim.keymap.set("n", "<leader><up>", ":resize +10<cr>")
 vim.keymap.set("n", "<leader><down>", ":resize -10<cr>")
 
+-- Drop LazyVim's <C-h/j/k/l> window navigation: I don't use splits (tmux
+-- handles that), and its <C-l> hides Neovim 0.13's default <C-L>.
+for _, key in ipairs({ "<C-h>", "<C-j>", "<C-k>" }) do
+  pcall(vim.keymap.del, "n", key)
+end
+-- Restore the built-in <C-L> (:help CTRL-L-default): clear search highlight,
+-- update diffs, remove multicursors, redraw.
+vim.keymap.set(
+  "n",
+  "<C-l>",
+  '<Cmd>nohlsearch<Bar>diffupdate<Bar>call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)<Bar>normal! <C-L><CR>',
+  { desc = "Clear hlsearch / multicursors / redraw" }
+)
+
 -- ############################################################################
 --                         Begin of markdown section
 -- ############################################################################
