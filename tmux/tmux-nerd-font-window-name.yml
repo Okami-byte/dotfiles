@@ -6,9 +6,16 @@ config:
   icon-position: "left" # show the icon to the "left" or "right" of the window name (defaults to left)
 
 icons:
-  cmatrix: "🤯" # add new entries that aren't included
-  omp: " "
-  claude: "󱜚 "
-  2.1.220: "󱜚 "
-  fish: ""
-  spotatui: "󰓇"
+  # Colours: #[fg=...] sets the icon colour, #[fg=#e0def4] restores the theme text colour
+  claude: "#[fg=#D97757]󱜚#[fg=#e0def4]"
+  2.1.220: "#[fg=#D97757]󱜚#[fg=#e0def4]"
+  nvim: "#[fg=#57A143]#[fg=#e0def4]"
+  vim: "#[fg=#57A143]#[fg=#e0def4]"
+  fish: "#[fg=#e0def4]#[fg=#e0def4]"
+  zsh: "#[fg=#e0def4]#[fg=#e0def4]"
+  bash: "#[fg=#e0def4]#[fg=#e0def4]"
+  sudo: "#[fg=#eb6f92]󰒘#[fg=#e0def4]"
+  omp: "#[fg=#cba6f7]#[fg=#e0def4]"
+  pi: "#[fg=#cba6f7]#[fg=#e0def4]"
+  cmatrix: "🤯"
+  spotatui: "#[fg=#40a02b]󰓇#[fg=#e0def4]"
