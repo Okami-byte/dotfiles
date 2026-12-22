@@ -8,7 +8,7 @@
 # https://fishshell.com/docs/current/cmds/alias.html
 
 alias ll="eza -l --icons --git "
-alias ls="eza -lh --group-directories-first --git --icons=auto"
+alias ls="eza -lh --group-directories-first --git --icons=auto --ignore-glob=OrbStack"
 alias la="ls -a"
 alias lt="eza --tree --level=2 --long --icons --git"
 alias lta="lt -a"
