@@ -4,10 +4,9 @@ options=(
   style=rounded
   width=5.0
   hidpi=on
-  # active_color=0xff89dceb # Catppuccin Mocha - Glow
+  active_color=0xff89dceb # Catppuccin Mocha - Glow
   # active_color=0xffeba0ac # Catppuccin Mocha - Maroon
-  active_color="gradient(top_right=0xff31748f,bottom_left=0xffeb6f92)"
-  blur_radius=64
+  # active_color="gradient(top_right=0xff31748f,bottom_left=0xffeb6f92)"
 )
 
 borders "${options[@]}"
