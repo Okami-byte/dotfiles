@@ -19,8 +19,8 @@ function mod.setup(bar, palette)
 			drawing = false,
 			updates = "on", -- keep graph history while hidden
 
-			padding_left = 0,
-			padding_right = -45,
+			padding_left = 24,
+			padding_right = -53,
 			y_offset = -(bar.config.height / 2) + graph_margin + 7,
 
 			graph = { color = palette.text.subtle },
@@ -30,8 +30,6 @@ function mod.setup(bar, palette)
 
 			background = {
 				drawing = true,
-				padding_left = 4,
-				padding_right = 0,
 				height = bar.config.height - graph_margin * 2 - 9,
 			},
 		},
@@ -40,7 +38,7 @@ function mod.setup(bar, palette)
 			position = "e",
 			drawing = false,
 
-			padding_left = 6,
+			padding_left = 18,
 			padding_right = 0,
 			y_offset = -(bar.config.height / 2) + graph_margin + 8,
 
@@ -72,7 +70,7 @@ function mod.setup(bar, palette)
 
 			-- Negative paddings pull the item back to overlap the graph+percent area.
 			-- Account for icon width so the top text aligns with the widget's left edge.
-			padding_left = -(PERCENT_WIDTH + ICON_WIDTH),
+			padding_left = -(PERCENT_WIDTH + ICON_WIDTH + 28),
 			padding_right = -GRAPH_WIDTH,
 			y_offset = math.floor(bar.config.height / 2) - graph_margin - 5,
 
