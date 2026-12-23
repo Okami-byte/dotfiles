@@ -106,4 +106,4 @@ export PATH="/Users/fox/.rd/bin:$PATH"
 
 
 # Added by Antigravity CLI installer
-export PATH="/Users/fox/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
