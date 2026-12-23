@@ -67,8 +67,8 @@ shift + ctrl - l : yabai -m window  east --stack $(yabai -m query --windows --wi
 alt - p : yabai -m window --focus stack.prev || yabai -m window --focus stack.last
 alt - tab : yabai -m window --focus stack.next || yabai -m window --focus stack.first
 
-# picture-in-picture float (bottom right, small)
-shift + alt - p : yabai -m window --toggle float --grid 8:8:6:6:2:2; yabai -m window --toggle sticky; yabai -m window --layer above; sketchybar --trigger window_focus
+# picture-in-picture on/off (bottom right, small, on every space)
+shift + alt - p : $HOME/.dotfiles/yabai/pip.sh
 
 # maximize a window
 shift + alt - m : yabai -m window --toggle zoom-fullscreen; sketchybar --trigger window_focus
