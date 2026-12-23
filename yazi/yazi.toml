@@ -37,7 +37,8 @@ extract = [
   { run = 'unar "%1"', desc = "Extract here", for = "windows" },
 ]
 play = [
-  { run = 'mpv "$@"', orphan = true, for = "unix" },
+  { run = 'mpv "$@"', orphan = true, desc = "Play in mpv", for = "unix" },
+  { run = 'open -a FFWD "$@"', orphan = true, desc = "Play in FFWD", for = "macos" },
   { run = 'mpv "%1"', orphan = true, for = "windows" },
   { run = '''mediainfo "$1"; echo "Press enter to exit"; read''', block = true, desc = "Show media info", for = "unix" },
 ]
