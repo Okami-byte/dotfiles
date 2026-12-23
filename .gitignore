@@ -12,6 +12,8 @@ karabiner/automatic_backups/
 
 # Ignore mpv cache files
 mpv/cache/
+mpv/shaders/cache/
+mpv.bak/cache/
 
 # Ignore herdr auto-generated cache files
 herdr/release-notes.json
