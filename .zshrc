@@ -149,7 +149,6 @@ export PATH="/opt/homebrew/opt/trash/bin:$PATH"
 export PATH="/opt/homebrew/opt/python@3.13/libexec/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.cargo/bin:$PATH"
-export PATH="$HOME/Developer/scripts:$PATH"
 export PATH="$HOME/.config/scripts:$PATH"
 export PATH="/Applications/Ghostty.app/Contents/MacOS:$PATH"
 

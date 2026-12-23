@@ -57,7 +57,6 @@ set fish_cursor_replace_one underscore blink
 # --- Paths ---
 
 set -gx XDG_CONFIG_HOME $HOME/.config
-fish_add_path $HOME/Developer/scripts
 fish_add_path --path /opt/homebrew/opt/trash/bin
 fish_add_path --path /opt/homebrew/opt/python@3.13/libexec/bin
 fish_add_path --path /Users/fox/.local/bin
