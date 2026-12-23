@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Picture-in-picture toggle for the focused window (or the window id in $1).
+# Picture-in-picture toggle for the focused window.
+# Usage: pip.sh [WIDTHxHEIGHT] [window id]   (the size is set in skhdrc)
 #   enter: float, shrink into the bottom right corner, show on every space, keep on top
 #   leave: undo all of that and put the window back where it was
 # Pressing it on a PiP window that was moved or resized snaps it back to the corner.
@@ -9,12 +10,15 @@
 # the resize fail and left sticky out of step.
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-# Measured on the 1800x1169 display: 443 wide, 16:9, 15px from the right, 14px from the
-# bottom. The width scales with the display.
-MARGIN_X=15
-MARGIN_Y=14
+# Gap to the right and bottom screen edges.
+MARGIN_X=16
+MARGIN_Y=15
 
-id=${1:-$(yabai -m query --windows --window | jq -r '.id // empty')}
+size=${1:-595x341}
+pip_w=${size%x*}
+pip_h=${size#*x}
+
+id=${2:-$(yabai -m query --windows --window | jq -r '.id // empty')}
 [ -n "$id" ] || exit 1
 state="${TMPDIR:-/tmp}/yabai-pip-$id"
 
@@ -37,45 +41,52 @@ frame() { win '.frame | "\(.x|round) \(.y|round) \(.w|round) \(.h|round)"'; }
 
 read -r dx dy dw dh < <(yabai -m query --displays --display "$(win .display)" |
   jq -r '.frame | "\(.x|round) \(.y|round) \(.w|round) \(.h|round)"')
-pip_w=$((dw * 443 / 1800))
-pip_h=$((pip_w * 9 / 16))
 
-in_corner() {
-  local x y w h ex ey
-  read -r x y w h < <(frame)
-  ex=$((x + w - (dx + dw - MARGIN_X)))
-  ey=$((y + h - (dy + dh - MARGIN_Y)))
-  [ "${ex#-}" -le 2 ] && [ "${ey#-}" -le 2 ] && [ "$w" -le $((pip_w + 2)) ]
+# near "x y w h" "x y w h": same frame, give or take 2px of rounding
+near() {
+  local a b i d
+  read -ra a <<<"$1"
+  read -ra b <<<"$2"
+  [ ${#a[@]} -eq 4 ] && [ ${#b[@]} -eq 4 ] || return 1
+  for i in 0 1 2 3; do
+    d=$((a[i] - b[i]))
+    [ "${d#-}" -le 2 ] || return 1
+  done
 }
 
-if [ "$(win '."is-sticky"')" = true ] && in_corner; then
-  yabai -m window "$id" --sub-layer normal
+# State file: line 1 is "floating x y w h" from before PiP, line 2 the frame PiP ended up with.
+original=$(sed -n 1p "$state" 2>/dev/null)
+parked=$(sed -n 2p "$state" 2>/dev/null)
+sticky=$(win '."is-sticky"')
+
+if [ "$sticky" = true ] && near "$(frame)" "$parked"; then
+  read -r floating x y w h <<<"$original"
   set_flag sticky false
-  if [ -f "$state" ]; then
-    read -r floating x y w h <"$state"
-    rm -f "$state"
-    set_flag float "$floating"
-    [ "$floating" = true ] && place "$x" "$y" "$w" "$h"
-  else
-    yabai -m window "$id" --grid 4:4:1:1:2:2
-  fi
+  set_flag float "$floating"
+  yabai -m window "$id" --sub-layer auto # below for tiled windows, normal for floating
+  [ "$floating" = true ] && place "$x" "$y" "$w" "$h"
+  rm -f "$state"
 else
-  # Already sticky means it is a PiP window that was moved: keep the original position.
-  [ "$(win '."is-sticky"')" = true ] || echo "$(win '."is-floating"') $(frame)" >"$state"
+  if [ "$sticky" != true ]; then
+    original="$(win '."is-floating"') $(frame)"
+  elif [ -z "$original" ]; then # already sticky, origin unknown: go back to the center
+    original="true $((dx + dw / 4)) $((dy + dh / 4)) $((dw / 2)) $((dh / 2))"
+  fi
   set_flag float true
   set_flag sticky true
   yabai -m window "$id" --sub-layer above
-  # Apps may pick their own size (mpv keeps the video's aspect ratio), so anchor whatever
-  # size they settle on, and retry while they are still adjusting.
-  yabai -m window "$id" --resize "abs:$pip_w:$pip_h"
+  # Start away from the edges so there is room to grow. Apps may pick their own size (mpv
+  # keeps the video's aspect ratio), so anchor whatever size they settle on.
+  place "$((dx + dw - MARGIN_X - pip_w - 50))" "$((dy + dh - MARGIN_Y - pip_h - 50))" "$pip_w" "$pip_h"
   for _ in 1 2 3 4 5; do
     sleep 0.1
-    read -r _ _ w h < <(frame)
-    yabai -m window "$id" --move "abs:$((dx + dw - MARGIN_X - w)):$((dy + dh - MARGIN_Y - h))"
-    sleep 0.1
-    in_corner && break
-    yabai -m window "$id" --resize "abs:$pip_w:$pip_h"
+    read -r x y w h < <(frame)
+    tx=$((dx + dw - MARGIN_X - w))
+    ty=$((dy + dh - MARGIN_Y - h))
+    near "$x $y $w $h" "$tx $ty $w $h" && break
+    yabai -m window "$id" --move "abs:$tx:$ty"
   done
+  printf '%s\n%s\n' "$original" "$(frame)" >"$state"
 fi
 
 sketchybar --trigger window_focus
