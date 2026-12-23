@@ -30,6 +30,21 @@ Here are the steps to install mpv and to use my configuration files on Windows:
 * **(Optional)** Make your own mpv configuration. You can do that by modifying my configuration files and/or making your own from scratch or modifying others' configurations. Check out the [useful links](#useful-links) section for mpv configuration guides.
 * You're all set up.
 
+### macOS
+
+This fork is adapted for macOS (tested on Apple Silicon with Homebrew mpv 0.42). See [macOS changes](#macos-changes) below for what differs from upstream.
+
+* Install mpv, plus FFmpeg for the GIF script and yt-dlp for web videos and the ModernZ download button:
+
+  ```
+  brew install mpv ffmpeg yt-dlp
+  ```
+
+  Homebrew's `ffmpeg` is built without libass, so burning subtitles into GIFs (`Ctrl+Shift+b`) needs `brew install ffmpeg-full`. The GIF script finds either one automatically, even when mpv is not started from a terminal.
+* Clone or copy this repository to `~/.config/mpv` (mpv's config directory on macOS when installed via Homebrew).
+* Clipboard scripts (`copy-timestamp.lua`, `seek-to.lua`) use the built-in `pbcopy`/`pbpaste`; nothing extra is needed. `Cmd+C`/`Cmd+V` work alongside `Ctrl+C`/`Ctrl+V`.
+* GIFs are saved to `~/Movies/mpv-gifs` and screenshots to `~/Pictures/mpv-screenshots`; change them in `script-opts/gif.conf` and `mpv.conf`.
+
 ### Linux
 
 Here are the steps to install mpv and to use my configuration files on Linux:
@@ -92,6 +107,17 @@ Scripts from external sources:
   High-performance on-the-fly thumbnailer for mpv. **The script does not display thumbnails on its own**, it is meant to be used alongside a UI script that calls thumbfast.
 
 Configuration files for these scripts can be found in the `script-opts` folder. I also modified some of these scripts' default keybindings. To see my modifications, look for script keybindings in `input.conf`.
+
+## macOS changes
+
+Changes from upstream [noelsimbolon/mpv-config](https://github.com/noelsimbolon/mpv-config) at `414c926`:
+
+* `mpv.conf`: `gpu-api=vulkan` kept (MoltenVK is the only API `gpu-next` has on macOS) with the Windows-only `d3d11` advice removed; `hwdec=auto` resolves to VideoToolbox; macOS cache path example; new commented `MACOS` section (`native-fs`, `macos-fs-animation-duration`, `macos-force-dedicated-gpu`); the `WEB-DL` auto profile no longer throws a Lua error while mpv is idle (`p.filename` is nil then).
+* `scripts/mpv-gif.lua`: rewritten for macOS/Unix. Upstream used `%TEMP%`, `C:/` paths and cmd.exe quoting through `os.execute`. Now ffmpeg runs as an argument list (no shell quoting, any filename works), asynchronously (playback doesn't freeze), with the palette in `$TMPDIR`, `~` expanded and the output folder created. It looks for ffmpeg in Homebrew/MacPorts locations since apps launched from Finder don't get the shell `$PATH`, and gives a clear message when ffmpeg lacks libass for subtitle GIFs. New `ffmpeg_path` option in `gif.conf`.
+* `script-opts/gif.conf`: output in `~/Movies/mpv-gifs` (macOS has no `~/Videos`).
+* `input.conf`: `Meta+c` / `Meta+v` (Cmd) as macOS equivalents of the clipboard bindings.
+* `scripts/modernz.lua` + `script-opts/modernz.conf`: new `window_controls_alignment` option; set to `left` so the borderless window controls sit top-left in macOS order (close, minimize, maximize).
+* `.luarc.json`: declares mpv's Lua globals for lua-language-server.
 
 ## Shaders
 

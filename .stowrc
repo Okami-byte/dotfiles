@@ -18,3 +18,4 @@
 --ignore=atuin
 --ignore=raycast
 --ignore=autostart
+--ignore=mpv\.bak

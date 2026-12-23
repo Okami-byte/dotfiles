@@ -81,6 +81,7 @@ local user_opts = {
     window_title_font_size = 26,           -- window title font size
     window_controls = true,                -- show window controls (close, minimize, maximize) in borderless/fullscreen
     windowcontrols_fullscreen = true,      -- show window controls in fullscreen
+    window_controls_alignment = "right",   -- "right" (Windows/Linux) or "left" (macOS: close, minimize, maximize)
 
     -- Subtitle and OSD display settings
     sub_margins = true,                    -- raise subtitles above the OSC when shown
@@ -1878,9 +1879,10 @@ local function window_controls()
 
     local lo
     local controlbox_w = window_control_box_width
-    local controlbox_left = wc_geo.w - controlbox_w
-    local titlebox_left = wc_geo.x
-    local titlebox_right = wc_geo.w - controlbox_w
+    local align_left = user_opts.window_controls_alignment == "left"
+    local controlbox_left = align_left and wc_geo.x or (wc_geo.w - controlbox_w)
+    local titlebox_left = align_left and controlbox_w or wc_geo.x
+    local titlebox_right = align_left and wc_geo.w or (wc_geo.w - controlbox_w)
     local button_y = wc_geo.y - (wc_geo.h / 2)
     local first_geo = {x = controlbox_left + 25, y = button_y, an = 5, w = 50, h = wc_geo.h}
     local second_geo = {x = controlbox_left + 75, y = button_y, an = 5, w = 49, h = wc_geo.h}
@@ -1902,9 +1904,16 @@ local function window_controls()
             lo.button.hoverstyle = wc_hoverstyle(hover_color)
         end
 
-        wc_button("close", third_geo, user_opts.windowcontrols_close_hover) -- Close: 🗙
-        wc_button("maximize", second_geo, user_opts.windowcontrols_max_hover) -- Maximize: 🗖/🗗  
-        wc_button("minimize", first_geo, user_opts.windowcontrols_min_hover) -- Minimize: 🗕
+        if align_left then
+            -- macOS order, left to right: close, minimize, maximize
+            wc_button("close", first_geo, user_opts.windowcontrols_close_hover)
+            wc_button("minimize", second_geo, user_opts.windowcontrols_min_hover)
+            wc_button("maximize", third_geo, user_opts.windowcontrols_max_hover)
+        else
+            wc_button("close", third_geo, user_opts.windowcontrols_close_hover) -- Close: 🗙
+            wc_button("maximize", second_geo, user_opts.windowcontrols_max_hover) -- Maximize: 🗖/🗗  
+            wc_button("minimize", first_geo, user_opts.windowcontrols_min_hover) -- Minimize: 🗕
+        end
 
         add_area("window-controls", get_hitbox_coords(controlbox_left, wc_geo.y, wc_geo.an, controlbox_w, wc_geo.h))
     end
@@ -1912,7 +1921,7 @@ local function window_controls()
     -- Window Title
     if user_opts.show_window_title then
         lo = add_layout("windowtitle")
-        lo.geometry = {x = 20, y = button_y + 14, an = 1, w = osc_param.playresx - 50, h = wc_geo.h}
+        lo.geometry = {x = titlebox_left + 20, y = button_y + 14, an = 1, w = titlebox_right - titlebox_left - 50, h = wc_geo.h}
         lo.group = "top"
         lo.style = string.format("%s{\\clip(%f,%f,%f,%f)}", osc_styles.window_title, titlebox_left, wc_geo.y - wc_geo.h, titlebox_right, wc_geo.y + wc_geo.h)
 
