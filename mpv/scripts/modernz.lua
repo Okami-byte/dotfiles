@@ -82,6 +82,11 @@ local user_opts = {
     window_controls = true,                -- show window controls (close, minimize, maximize) in borderless/fullscreen
     windowcontrols_fullscreen = true,      -- show window controls in fullscreen
     window_controls_alignment = "right",   -- "right" (Windows/Linux) or "left" (macOS: close, minimize, maximize)
+    window_controls_font = "",             -- font for the window control icons; empty = modernz-icons
+    window_icon_close = "",                -- glyph for close (empty = theme default); needs window_controls_font
+    window_icon_minimize = "",             -- glyph for minimize
+    window_icon_maximize = "",             -- glyph for maximize
+    window_icon_unmaximize = "",           -- glyph for unmaximize (empty = same as window_icon_maximize)
 
     -- Subtitle and OSD display settings
     sub_margins = true,                    -- raise subtitles above the OSC when shown
@@ -318,12 +323,17 @@ local function build_icons(theme_name, style)
 
     return {
         iconfont = icon_font,
-        window = {
-            maximize   = "window_maximize",
-            unmaximize = "window_unmaximize",
-            minimize   = "window_minimize",
-            close      = "window_close",
-        },
+        window = (function()
+            local function pick(v, default) return (v ~= nil and v ~= "") and v or default end
+            local maximize = pick(user_opts.window_icon_maximize, "window_maximize")
+            return {
+                maximize   = maximize,
+                unmaximize = pick(user_opts.window_icon_unmaximize,
+                    user_opts.window_icon_maximize ~= "" and maximize or "window_unmaximize"),
+                minimize   = pick(user_opts.window_icon_minimize, "window_minimize"),
+                close      = pick(user_opts.window_icon_close, "window_close"),
+            }
+        end)(),
 
         play     = f("play_arrow"),
         pause    = f("pause"),
@@ -508,7 +518,7 @@ local function set_osc_styles()
     osc_styles = {
         osc_fade_bg = "{\\blur" .. user_opts.fade_blur_strength .. "\\bord" .. user_opts.fade_alpha .. "\\1c&H0&\\3c&H" .. osc_color_convert(user_opts.osc_color) .. "&}",
         window_fade_bg = "{\\blur" .. user_opts.window_fade_blur_strength .. "\\bord" .. user_opts.window_fade_alpha .. "\\1c&H0&\\3c&H" .. osc_color_convert(user_opts.osc_color) .. "&}",
-        window_control = "{\\blur0\\bord0\\1c&H" .. osc_color_convert(user_opts.window_controls_color) .. "&\\3c&H0&\\fs25\\fn" .. icons.iconfont .. "}",
+        window_control = "{\\blur0\\bord0\\1c&H" .. osc_color_convert(user_opts.window_controls_color) .. "&\\3c&H0&\\fs25\\fn" .. (user_opts.window_controls_font ~= "" and user_opts.window_controls_font or icons.iconfont) .. "}",
         window_title = "{\\blur1\\bord0.5\\1c&H" .. osc_color_convert(user_opts.window_title_color) .. "&\\3c&H0&\\fs".. user_opts.window_title_font_size .."\\q2\\fn" .. user_opts.font .. "}",
         title = "{\\blur1\\bord0.5\\1c&H" .. osc_color_convert(user_opts.title_color) .. "&\\3c&H0&\\fs".. user_opts.title_font_size .."\\q2\\fn" .. user_opts.font .. "}",
         chapter_title = "{\\blur0\\bord0\\1c&H" .. osc_color_convert(user_opts.chapter_title_color) .. "&\\3c&H0&\\fs" .. user_opts.chapter_title_font_size .. "\\fn" .. user_opts.font .. "}",
@@ -2634,7 +2644,18 @@ local function osc_init()
     -- Minimize: 🗕
     ne = new_element("minimize", "button")
     ne.content = icons.window.minimize
-    ne.eventresponder["mbtn_left_up"] = function () mp.commandv("cycle", "window-minimized") end
+    ne.eventresponder["mbtn_left_up"] = function ()
+        -- macOS can't minimize a fullscreen window: leave fullscreen first
+        if state.fullscreen then
+            mp.set_property_native("fullscreen", false)
+            local native = mp.get_property_native("native-fs")
+            mp.add_timeout(native and 1.0 or 0.2, function()
+                mp.set_property_native("window-minimized", true)
+            end)
+        else
+            mp.commandv("cycle", "window-minimized")
+        end
+    end
 
     -- Maximize: 🗖 /🗗
     ne = new_element("maximize", "button")

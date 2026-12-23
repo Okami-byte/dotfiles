@@ -14,7 +14,7 @@ local msg = require 'mp.msg'
 local utils = require 'mp.utils'
 
 local options = {
-    dir = "~/Movies/mpv-gifs",
+    dir = "~/Videos/mpv-gifs",
     rez = 600,
     fps = 15,
     -- Leave empty to search the usual Homebrew/MacPorts locations, then $PATH.

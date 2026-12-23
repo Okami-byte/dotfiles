@@ -43,7 +43,9 @@ This fork is adapted for macOS (tested on Apple Silicon with Homebrew mpv 0.42).
   Homebrew's `ffmpeg` is built without libass, so burning subtitles into GIFs (`Ctrl+Shift+b`) needs `brew install ffmpeg-full`. The GIF script finds either one automatically, even when mpv is not started from a terminal.
 * Clone or copy this repository to `~/.config/mpv` (mpv's config directory on macOS when installed via Homebrew).
 * Clipboard scripts (`copy-timestamp.lua`, `seek-to.lua`) use the built-in `pbcopy`/`pbpaste`; nothing extra is needed. `Cmd+C`/`Cmd+V` work alongside `Ctrl+C`/`Ctrl+V`.
-* GIFs are saved to `~/Movies/mpv-gifs` and screenshots to `~/Pictures/mpv-screenshots`; change them in `script-opts/gif.conf` and `mpv.conf`.
+* GIFs are saved to `~/Videos/mpv-gifs` and screenshots to `~/Pictures/mpv-screenshots` (folders are created if missing); change them in `script-opts/gif.conf` and `mpv.conf`.
+* Fullscreen happens in place on the current Space (`native-fs=no`), which works well with tiling window managers like yabai. Press `Ctrl+f` to switch `f`/`Cmd+f` to native macOS fullscreen (its own Space), or set `native-fs=yes` in `mpv.conf`.
+* The window controls use [SF Symbols](https://developer.apple.com/sf-symbols/) glyphs from the **SF Pro** font, which Apple's license doesn't allow redistributing. Install SF Pro from [developer.apple.com/fonts](https://developer.apple.com/fonts/), or empty `window_controls_font` and the `window_icon_*` options in `script-opts/modernz.conf` to use ModernZ's bundled icons.
 
 ### Linux
 
@@ -112,11 +114,11 @@ Configuration files for these scripts can be found in the `script-opts` folder. 
 
 Changes from upstream [noelsimbolon/mpv-config](https://github.com/noelsimbolon/mpv-config) at `414c926`:
 
-* `mpv.conf`: `gpu-api=vulkan` kept (MoltenVK is the only API `gpu-next` has on macOS) with the Windows-only `d3d11` advice removed; `hwdec=auto` resolves to VideoToolbox; macOS cache path example; new commented `MACOS` section (`native-fs`, `macos-fs-animation-duration`, `macos-force-dedicated-gpu`); the `WEB-DL` auto profile no longer throws a Lua error while mpv is idle (`p.filename` is nil then).
+* `mpv.conf`: `native-fs=no` so fullscreen stays on the current Space (`Ctrl+f` toggles native fullscreen); `gpu-api=vulkan` kept (MoltenVK is the only API `gpu-next` has on macOS) with the Windows-only `d3d11` advice removed; `hwdec=auto` resolves to VideoToolbox; macOS cache path example; new `MACOS` section; the `WEB-DL` auto profile no longer throws a Lua error while mpv is idle (`p.filename` is nil then).
 * `scripts/mpv-gif.lua`: rewritten for macOS/Unix. Upstream used `%TEMP%`, `C:/` paths and cmd.exe quoting through `os.execute`. Now ffmpeg runs as an argument list (no shell quoting, any filename works), asynchronously (playback doesn't freeze), with the palette in `$TMPDIR`, `~` expanded and the output folder created. It looks for ffmpeg in Homebrew/MacPorts locations since apps launched from Finder don't get the shell `$PATH`, and gives a clear message when ffmpeg lacks libass for subtitle GIFs. New `ffmpeg_path` option in `gif.conf`.
-* `script-opts/gif.conf`: output in `~/Movies/mpv-gifs` (macOS has no `~/Videos`).
-* `input.conf`: `Meta+c` / `Meta+v` (Cmd) as macOS equivalents of the clipboard bindings.
-* `scripts/modernz.lua` + `script-opts/modernz.conf`: new `window_controls_alignment` option; set to `left` so the borderless window controls sit top-left in macOS order (close, minimize, maximize).
+* `script-opts/gif.conf`: output in `~/Videos/mpv-gifs`.
+* `input.conf`: `Meta+c` / `Meta+v` (Cmd) as macOS equivalents of the clipboard bindings; `Ctrl+f` toggles native fullscreen.
+* `scripts/modernz.lua` + `script-opts/modernz.conf`: new `window_controls_alignment` option, set to `left` so the borderless window controls sit top-left in macOS order (close, minimize, maximize) with red/yellow/green hover colors; new `window_controls_font` and `window_icon_*` options to swap the control glyphs (set to SF Symbols); minimize now leaves fullscreen first, since macOS can't minimize a fullscreen window.
 * `.luarc.json`: declares mpv's Lua globals for lua-language-server.
 
 ## Shaders
