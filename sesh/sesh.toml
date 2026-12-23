@@ -16,8 +16,8 @@ multiplexer = "auto"
 separator_aware = true
 dir_length = 2
 
-# Tui
-[tui]
+# picker
+[picker]
 prompt = "󰑃 "
 placeholder = "Choose a session "
 show_icons = true
