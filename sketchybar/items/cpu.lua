@@ -17,9 +17,10 @@ function mod.setup(bar, palette)
 		graph = {
 			position = "e",
 			drawing = false,
+			updates = "on", -- keep graph history while hidden
 
-			padding_left = 0,
-			padding_right = -45,
+			padding_left = 24,
+			padding_right = -53,
 			y_offset = -(bar.config.height / 2) + graph_margin + 7,
 
 			graph = { color = palette.text.subtle },
@@ -29,8 +30,6 @@ function mod.setup(bar, palette)
 
 			background = {
 				drawing = true,
-				padding_left = 4,
-				padding_right = 0,
 				height = bar.config.height - graph_margin * 2 - 9,
 			},
 		},
@@ -39,7 +38,7 @@ function mod.setup(bar, palette)
 			position = "e",
 			drawing = false,
 
-			padding_left = 6,
+			padding_left = 18,
 			padding_right = 0,
 			y_offset = -(bar.config.height / 2) + graph_margin + 8,
 
@@ -71,7 +70,7 @@ function mod.setup(bar, palette)
 
 			-- Negative paddings pull the item back to overlap the graph+percent area.
 			-- Account for icon width so the top text aligns with the widget's left edge.
-			padding_left = -(PERCENT_WIDTH + ICON_WIDTH),
+			padding_left = -(PERCENT_WIDTH + ICON_WIDTH + 28),
 			padding_right = -GRAPH_WIDTH,
 			y_offset = math.floor(bar.config.height / 2) - graph_margin - 5,
 
@@ -91,15 +90,20 @@ function mod.setup(bar, palette)
 		},
 	}
 
-	mod.shell_colors = {
-		red = string.format("0x%08x", palette.colors.red),
-		orange = string.format("0x%08x", palette.colors.orange),
-		yellow = string.format("0x%08x", palette.colors.yellow),
-		blue = string.format("0x%08x", palette.colors.blue),
-		subtle = string.format("0x%08x", palette.text.subtle),
-	}
-
 	return mod
+end
+
+local function load_color(load, palette)
+	if load >= 75 then
+		return palette.colors.red
+	elseif load >= 50 then
+		return palette.colors.orange
+	elseif load >= 25 then
+		return palette.colors.yellow
+	elseif load >= 5 then
+		return palette.colors.blue
+	end
+	return palette.text.subtle
 end
 
 -- Load
@@ -135,52 +139,29 @@ function mod.load(separator, palette)
 		end
 	end
 
-	local c = mod.shell_colors
-	local freq = mod.config.update_freq
+	-- cpu_load reads CPU ticks from the kernel and fires cpu_update, so
+	-- nothing is spawned per tick. killall clears a copy left by a reload.
+	sbar.exec(
+		"killall cpu_load >/dev/null 2>&1; exec ./helpers/event_providers/cpu_load/bin/cpu_load cpu_update "
+			.. mod.config.update_freq
+	)
 
-	-- Use placeholder substitution instead of string.format so that awk % signs
-	-- (e.g. gsub(/%/,...)) don't get misinterpreted as Lua format specifiers.
-	local script = ([[
-		#SKETCHYBAR_CPU_LOOP#
+	local top_process = "ps -Aceo pid,pcpu,comm -r | awk 'NR==2{printf \"%s%% - %s [%s]\", $2, $3, $1}'"
 
-		lastpid=$(cat "${TMPDIR}sketchybar/cpu_pid" 2>/dev/null || echo 0)
-		if ps -p "$lastpid" -o command= 2>/dev/null | grep -q '#SKETCHYBAR_CPU_LOOP#'; then
-			kill -9 "$lastpid" 2>/dev/null
-		fi
-		mkdir -p "${TMPDIR}sketchybar"
-		echo $$ > "${TMPDIR}sketchybar/cpu_pid"
+	mod.graph:subscribe("cpu_update", function(env)
+		local load = tonumber(env.total_load)
+		local color = load_color(load, palette)
 
-		while true; do
-			pct=$(top -l1 -n1 2>/dev/null \
-				| awk '/CPU usage/{gsub(/%/,""); printf "%.0f", $3+$5}')
-			[ -z "$pct" ] && pct=0
+		mod.graph:push({ load / 100 })
+		mod.graph:set({ graph = { color = color } })
+		mod.graph_percent:set({ label = { string = load .. "%" } })
 
-			if   [ "$pct" -ge 75 ]; then color=CLRED
-			elif [ "$pct" -ge 50 ]; then color=CLORANGE
-			elif [ "$pct" -ge 25 ]; then color=CLYELLOW
-			elif [ "$pct" -ge  5 ]; then color=CLBLUE
-			else                         color=CLSUBTLE
-			fi
-
-			point=$(echo "$pct" | awk '{printf "%.4f", $1/100}')
-			proc=$(/bin/ps -Aceo pid,pcpu,comm -r 2>/dev/null \
-				| awk 'NR==2{printf "%s%% - %s [%s]",$2,$3,$1}')
-
-			sketchybar \
-				--push cpu_graph  "$point" \
-				--set  cpu_graph   graph.color="$color" \
-				--set  cpu_percent icon.color="$color" label="${pct}%" \
-				--set  cpu_label   label="$proc" label.color="$color"
-
-			sleep FREQ
-		done
-	]]):gsub("CLRED", c.red):gsub("CLORANGE", c.orange):gsub("CLYELLOW", c.yellow):gsub("CLBLUE", c.blue):gsub(
-		"CLSUBTLE",
-		c.subtle
-	):gsub("FREQ", tostring(freq))
-
-	sbar.exec(script, function(_, exit_code)
-		log("cpu-loop", "Exited: " .. tostring(exit_code))
+		-- Only pay for the top-process lookup while the widget is shown.
+		if mod.visible then
+			sbar.exec(top_process, function(proc)
+				mod.graph_label:set({ label = { string = proc, color = color } })
+			end)
+		end
 	end)
 
 	return mod
