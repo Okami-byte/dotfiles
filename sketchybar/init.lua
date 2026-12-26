@@ -29,8 +29,6 @@ config = fetchConfig(os.getenv("SKETCHYBAR_CONFIG") or "./config.lua", { -- Look
 
 	-- Behaviour
 	controls = { menu_items.bluetooth },
-	slot = "focus", -- the one item beside the user item: "focus", "caffeinate", "servers" or "agents"
-	servers = {}, -- ssh aliases the servers item checks; set them in config.lua
 
 	-- Technical
 	window_manager = "yabai",
