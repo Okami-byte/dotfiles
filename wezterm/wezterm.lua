@@ -16,7 +16,8 @@ local wezterm = require("wezterm")
 -- This will hold the configuration.
 local config = wezterm.config_builder()
 
--- Colors, blur, opacity and font live in appearance.lua, shared with the popups
+-- Colors, blur and opacity live in appearance.lua and fonts in fonts.lua, both
+-- shared with the popups
 local appearance = require("appearance")
 appearance.apply(config)
 
