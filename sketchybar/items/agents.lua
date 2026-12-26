@@ -153,16 +153,27 @@ function mod.setup(icons, palette)
 	return mod
 end
 
--- Starts the backend's watcher, killing whichever one (herdr, tmux, rex) ran last.
-local function startWatcher(event_name)
-	local b = mod.backend
-	sbar.exec(
-		[[
-    #SKETCHYBAR_AGENT_WATCH#
+-- Kills whichever watcher (herdr, tmux, rex) ran last, if it still runs.
+local KILL_LAST_WATCHER = [[
     lastpid=$(cat ${TMPDIR}/sketchybar/agent_pids 2> /dev/null || echo 0)
     if ps -p $lastpid -o command= | grep -E 'agent_watch(_tmux|_rex)?\.py' > /dev/null; then
       kill $lastpid
     fi
+]]
+
+-- For when another item has the slot: a watcher left from an earlier load
+-- would otherwise keep running with nothing listening to it.
+function mod.stopWatcher()
+	sbar.exec(KILL_LAST_WATCHER)
+end
+
+-- Starts the backend's watcher, replacing the one that ran last.
+local function startWatcher(event_name)
+	local b = mod.backend
+	sbar.exec(
+		"#SKETCHYBAR_AGENT_WATCH#\n"
+			.. KILL_LAST_WATCHER
+			.. [[
     mkdir -p ${TMPDIR}/sketchybar
     ./helpers/]] .. b.watcher .. " " .. b.watcher_args(event_name) .. [[ > /dev/null 2>&1 &
     echo $! > ${TMPDIR}/sketchybar/agent_pids

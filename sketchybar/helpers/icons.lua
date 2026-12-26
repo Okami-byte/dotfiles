@@ -71,6 +71,19 @@ return {
 		unknown = "\u{f16a2}",
 		none = "\u{f16a7}",
 	},
+	-- Focus modes, keyed by the SF Symbol name macOS gives each mode
+	focus = {
+		off = "\u{1001B9}", -- moon
+		default = "\u{1001BA}", -- moon.fill (any mode not listed below)
+		["moon.fill"] = "\u{1001BA}",
+		["moon.zzz.fill"] = "\u{1001BE}",
+		["bed.double.fill"] = "\u{10066A}",
+		["car.fill"] = "\u{100658}",
+		["person.fill"] = "\u{10026A}",
+		["books.vertical.fill"] = "\u{100B13}",
+		["sunset.fill"] = "\u{1001B4}",
+		-- TODO: ["person.lanyardcard.fill"] = "", -- Work
+	},
 	pkg = "􀐛",
 	user = "􀅷",
 	control_center = "􀜊",

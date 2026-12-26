@@ -1,5 +1,8 @@
 local mod = {}
 
+-- Items that can fill the slot next to the user item (config.slot)
+local SLOT_ITEMS = { focus = true, agents = true }
+
 -- Setup
 function mod.setup(bar, zones, icons, palette)
 	mod.config = {
@@ -62,7 +65,11 @@ function mod.setup(bar, zones, icons, palette)
 
 	mod.pkgs = require("items.pkgs").setup(icons, palette)
 	mod.user = require("items.user").setup(icons, palette)
-	mod.agents = require("items.agents").setup(icons, palette)
+	-- One slot, one item: config.slot picks which (only that one ever runs)
+	mod.slot = require("items." .. (SLOT_ITEMS[config.slot] and config.slot or "focus")).setup(icons, palette)
+	if config.slot ~= "agents" then
+		require("items.agents").stopWatcher()
+	end
 
 	mod.separator = require("items.separator").setup(zones, icons, palette)
 	mod.player = require("items.player").setup(bar, icons, palette)
@@ -92,15 +99,15 @@ function mod.load(zones, icons, palette)
 
 	mod.pkgs.load(icons, palette).item:set({ padding_left = 0 })
 	mod.user.load()
-	mod.agents.load(icons, palette)
+	mod.slot.load(icons, palette)
 
-	if mod.agents.item then
+	if mod.slot.item then
 		mod.user.item:set({ padding_left = 0 })
 	end
 
 	if config.controls ~= nil and next(config.controls) ~= nil then
-		if mod.agents.item then
-			mod.agents.item:set({ padding_left = 0 })
+		if mod.slot.item then
+			mod.slot.item:set({ padding_left = 0 })
 		else
 			mod.user.item:set({ padding_left = 0 })
 		end
@@ -140,7 +147,7 @@ function mod.load(zones, icons, palette)
 	zones.brackets.dynamic_brackets[4] = {
 		mod.pkgs.item,
 		mod.user.item,
-		mod.agents.item,
+		mod.slot.item,
 		["bracket"] = { show = false },
 		["on_right_click"] = function(separator, _)
 			mod.cpu.toggle(separator, icons)
