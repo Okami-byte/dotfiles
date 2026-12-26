@@ -45,7 +45,7 @@ function mod.setup(icons, palette)
 		updates = true, -- keep watching while the zone is collapsed
 		update_freq = UPDATE_FREQ,
 		icon = {
-			string = icons.servers.rack,
+			string = icons.servers,
 			font = { family = icons.nerd_font, style = "Regular", size = 15.0 },
 			color = mod.status.unknown.color,
 		},
@@ -180,7 +180,7 @@ local function addRows(icons, palette)
 		local row = sbar.add("item", {
 			position = "popup." .. mod.item.name,
 			icon = {
-				string = icons.servers.dot,
+				string = icons.dot,
 				font = { size = 9.0 },
 				color = mod.status.unknown.color,
 				width = 22,

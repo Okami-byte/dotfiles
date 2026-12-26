@@ -88,10 +88,9 @@ return {
 		off = "\u{100E18}", -- cup.and.saucer
 		on = "\u{100E19}", -- cup.and.saucer.fill
 	},
-	servers = {
-		rack = "\u{F048B}", -- Nerd Font md-server
-		dot = "\u{100001}", -- circle.fill
-	},
+	dot = "\u{100001}", -- circle.fill: status dot in popup rows
+	servers = "\u{F048B}", -- Nerd Font md-server
+	reminders = "\u{F0AE}", -- Nerd Font fa-tasks
 	pkg = "􀐛",
 	user = "􀅷",
 	control_center = "􀜊",
