@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Window picker: fuzzy-find any yabai window in a small centered panel.
 # skhd: alt - f (press again to close)
-#       shift + alt - f does the same in WezTerm (WINDOW_PICKER_TERM=wezterm)
+#       opens in WezTerm with WINDOW_PICKER_TERM=wezterm, otherwise in kitty
 #   enter   jump to the window (switches space if needed)
 #   ctrl-p  pull the window to the current space, then focus it
 #   esc     close
@@ -31,6 +31,15 @@ if [[ "$1" == "--run" ]]; then
     | awk -F'\t' '{ printf "%s\t%s\t[%s]  %-16.16s  %s\n", $1, $2, $2, $3, $4 }')
   log run "$(wc -l <<<"$list" | tr -d ' ') windows listed"
 
+  # Rosé Pine in dark mode, Rosé Pine Dawn in light mode
+  if [[ "$(defaults read -g AppleInterfaceStyle 2>/dev/null)" == "Dark" ]]; then
+    colors='bg:-1,bg+:#26233a,fg:#908caa,fg+:#e0def4,hl:#ebbcba,hl+:#ebbcba'
+    colors+=',border:#403d52,label:#c4a7e7,header:#6e6a86,prompt:#eb6f92,pointer:#c4a7e7,info:#9ccfd8'
+  else
+    colors='bg:-1,bg+:#f2e9e1,fg:#797593,fg+:#575279,hl:#d7827e,hl+:#d7827e'
+    colors+=',border:#dfdad9,label:#907aa9,header:#9893a5,prompt:#b4637a,pointer:#907aa9,info:#56949f'
+  fi
+
   out=$(printf '%s\n' "$list" | fzf \
     --delimiter=$'\t' --with-nth=3 \
     --expect=ctrl-p \
@@ -38,8 +47,7 @@ if [[ "$1" == "--run" ]]; then
     --prompt='  ' --pointer='▌' \
     --border=rounded --border-label=' Windows ' \
     --header='enter: jump · ctrl-p: pull here · esc: close' \
-    --color='bg:-1,bg+:#26233a,fg:#908caa,fg+:#e0def4,hl:#ebbcba,hl+:#ebbcba' \
-    --color='border:#403d52,label:#c4a7e7,header:#6e6a86,prompt:#eb6f92,pointer:#c4a7e7,info:#9ccfd8')
+    --color="$colors")
 
   key=$(sed -n 1p <<<"$out")
   sel=$(sed -n 2p <<<"$out")
