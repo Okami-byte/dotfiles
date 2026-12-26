@@ -1,6 +1,8 @@
 -- Look shared by every WezTerm window: the main terminal (wezterm.lua) and the
 -- popups (floating_terminal, floating_notes, window_picker). Change it here.
+-- Fonts live in fonts.lua, window settings in window.lua.
 local wezterm = require("wezterm")
+local fonts = require("fonts")
 
 local M = {}
 
@@ -60,45 +62,8 @@ function M.apply(config)
 	for key, value in pairs(theme_for(wezterm.gui.get_appearance())) do
 		config[key] = value
 	end
-	-- Same font as kitty. SF Pro is last: it has the Apple SF Symbols used in
-	-- starship.toml, which wezterm (unlike kitty) does not find on its own
-	config.font = wezterm.font_with_fallback({
-		"JetBrains Mono",
-		"Symbols Nerd Font Mono",
-		"Noto Color Emoji",
-		"Menlo",
-		"SF Pro",
-	})
-end
 
--- Shared setup for popups. `place(screen, dims)` returns the window's x, y in pixels.
-function M.popup(config, title, place)
-	M.apply(config)
-	config.font_size = 13
-	config.window_decorations = "NONE" -- borderless, so yabai doesn't tile it
-	config.enable_tab_bar = false
-	config.exit_behavior = "Close"
-	config.window_close_confirmation = "NeverPrompt"
-	-- Popups start outside a login shell, so add Homebrew for nvim's tools
-	config.set_environment_variables = { PATH = "/opt/homebrew/bin:" .. (os.getenv("PATH") or "/usr/bin:/bin") }
-
-	-- toggle_popup.sh finds the window by this title
-	wezterm.on("format-window-title", function()
-		return title
-	end)
-
-	wezterm.on("gui-startup", function(cmd)
-		local _, pane, window = wezterm.mux.spawn_window(cmd or {})
-		local gui = window:gui_window()
-		gui:perform_action(wezterm.action.ToggleAlwaysOnTop, pane)
-		local screen = wezterm.gui.screens().active
-		gui:set_position(place(screen, gui:get_dimensions()))
-	end)
-end
-
-function M.center(screen, dims)
-	return screen.x + math.floor((screen.width - dims.pixel_width) / 2),
-		screen.y + math.floor((screen.height - dims.pixel_height) / 2)
+	fonts.apply(config)
 end
 
 return M
