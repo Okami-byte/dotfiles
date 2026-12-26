@@ -10,7 +10,7 @@ local themes = {
 		color_scheme = "Rosé Pine Dawn (Gogh)",
 		colors = { cursor_bg = "#b4637a", cursor_border = "#b4637a", cursor_fg = "#faf4ed" },
 		macos_window_background_blur = 99,
-		window_background_opacity = 0.30,
+		window_background_opacity = 0.70, -- looks the same as Rex at 70% transparency
 	},
 	dark = {
 		color_scheme = "Rosé Pine (Gogh)",

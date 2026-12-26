@@ -16,7 +16,8 @@ alt - f : WINDOW_PICKER_TERM=wezterm $HOME/.dotfiles/kitty/scripts/window_picker
 # alt - f : $HOME/.dotfiles/kitty/scripts/window_picker.sh
 
 # Applications
-rcmd - return : open -n -a "kitty"
+# rcmd - return : open -n -a "kitty"
+rcmd - return : open -n -a "wezterm"
 
 # change layout of desktop
 lctrl + alt - b : yabai -m space --layout bsp; sketchybar --trigger window_focus
