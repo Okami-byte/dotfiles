@@ -128,6 +128,8 @@ local settings = {
 	window_decorations = "RESIZE",
 
 	font_size = 13.5,
+	-- Zooming text keeps the window size, so yabai's tiling stays put
+	adjust_window_size_when_changing_font_size = false,
 
 	-- Fullscreen (ctrl + f) covers the whole display, including beside the notch
 	macos_fullscreen_extend_behind_notch = true,
