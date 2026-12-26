@@ -19,28 +19,28 @@ ueberzug_offset = [0, 0, 0, 0]
 
 [opener]
 edit = [
-  { run = '$EDITOR "$@"', block = true, for = "unix" },
+  { run = '$EDITOR %s', block = true, for = "unix" },
   { run = 'code "%*"', orphan = true, for = "windows" },
 ]
 open = [
-  { run = 'xdg-open "$@"', desc = "Open", for = "linux" },
-  { run = 'open "$@"', desc = "Open", for = "macos" },
+  { run = 'xdg-open %s', desc = "Open", for = "linux" },
+  { run = 'open %s', desc = "Open", for = "macos" },
   { run = 'start "%1"', orphan = true, desc = "Open", for = "windows" },
 ]
 reveal = [
-  { run = 'open -R "$1"', desc = "Reveal", for = "macos" },
+  { run = 'open -R %s1', desc = "Reveal", for = "macos" },
   { run = 'explorer /select,%1', orphan = true, desc = "Reveal", for = "windows" },
-  { run = '''exiftool "$1"; echo "Press enter to exit"; read''', block = true, desc = "Show EXIF", for = "unix" },
+  { run = '''exiftool %s1; echo "Press enter to exit"; read''', block = true, desc = "Show EXIF", for = "unix" },
 ]
 extract = [
-  { run = 'unar "$1"', desc = "Extract here", for = "unix" },
+  { run = 'unar %s1', desc = "Extract here", for = "unix" },
   { run = 'unar "%1"', desc = "Extract here", for = "windows" },
 ]
 play = [
-  { run = 'mpv "$@"', orphan = true, desc = "Play in mpv", for = "unix" },
-  { run = 'open -a FFWD "$@"', orphan = true, desc = "Play in FFWD", for = "macos" },
+  { run = 'mpv %s', orphan = true, desc = "Play in mpv", for = "unix" },
+  { run = 'open -a FFWD %s', orphan = true, desc = "Play in FFWD", for = "macos" },
   { run = 'mpv "%1"', orphan = true, for = "windows" },
-  { run = '''mediainfo "$1"; echo "Press enter to exit"; read''', block = true, desc = "Show media info", for = "unix" },
+  { run = '''mediainfo %s1; echo "Press enter to exit"; read''', block = true, desc = "Show media info", for = "unix" },
 ]
 
 [open]
