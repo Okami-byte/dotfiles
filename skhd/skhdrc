@@ -6,12 +6,18 @@
 
 
 # SCRIPTS
-alt - n : $HOME/.dotfiles/kitty/scripts/open_floating_notes.sh
+# Popups in WezTerm: daily note, quick terminal, window picker
+alt - n : $HOME/.dotfiles/wezterm/toggle_popup.sh floating_notes.lua FLOATING_NOTES
+alt - t : $HOME/.dotfiles/wezterm/toggle_popup.sh floating_terminal.lua floaterm
+alt - f : WINDOW_PICKER_TERM=wezterm $HOME/.dotfiles/kitty/scripts/window_picker.sh
+# Same popups in kitty (swap these in to go back)
+# alt - n : $HOME/.dotfiles/kitty/scripts/open_floating_notes.sh
 # alt - t : $HOME/.dotfiles/kitty/scripts/open_scratchpad.sh
-alt - f : $HOME/.dotfiles/kitty/scripts/window_picker.sh
+# alt - f : $HOME/.dotfiles/kitty/scripts/window_picker.sh
 
 # Applications
-rcmd - return : open -n -a "kitty"
+# rcmd - return : open -n -a "kitty"
+rcmd - return : open -n -a "wezterm"
 
 # change layout of desktop
 lctrl + alt - b : yabai -m space --layout bsp; sketchybar --trigger window_focus

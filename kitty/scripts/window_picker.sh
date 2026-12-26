@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Window picker: fuzzy-find any yabai window in a small centered kitty panel.
+# Window picker: fuzzy-find any yabai window in a small centered panel.
 # skhd: alt - f (press again to close)
+#       opens in WezTerm with WINDOW_PICKER_TERM=wezterm, otherwise in kitty
 #   enter   jump to the window (switches space if needed)
 #   ctrl-p  pull the window to the current space, then focus it
 #   esc     close
@@ -23,12 +24,21 @@ if [[ "$1" == "--run" ]]; then
   trap 'rm -f "$PIDFILE"' EXIT
   log run "picker started (pid $$)"
 
-  list=$(yabai -m query --windows 2>>"$LOG" | jq -r '
-    .[] | select(.subrole == "AXStandardWindow" and (."is-minimized" | not))
+  list=$(yabai -m query --windows 2>>"$LOG" | jq -r --argjson self "$PPID" '
+    .[] | select(.pid != $self) | select(.subrole == "AXStandardWindow" and (."is-minimized" | not))
     | [.id, .space, .app, .title] | @tsv' \
     | sort -t$'\t' -k2,2n \
     | awk -F'\t' '{ printf "%s\t%s\t[%s]  %-16.16s  %s\n", $1, $2, $2, $3, $4 }')
   log run "$(wc -l <<<"$list" | tr -d ' ') windows listed"
+
+  # Rosé Pine in dark mode, Rosé Pine Dawn in light mode
+  if [[ "$(defaults read -g AppleInterfaceStyle 2>/dev/null)" == "Dark" ]]; then
+    colors='bg:-1,bg+:#26233a,fg:#908caa,fg+:#e0def4,hl:#ebbcba,hl+:#ebbcba'
+    colors+=',border:#403d52,label:#c4a7e7,header:#6e6a86,prompt:#eb6f92,pointer:#c4a7e7,info:#9ccfd8'
+  else
+    colors='bg:-1,bg+:#f2e9e1,fg:#797593,fg+:#575279,hl:#d7827e,hl+:#d7827e'
+    colors+=',border:#dfdad9,label:#907aa9,header:#9893a5,prompt:#b4637a,pointer:#907aa9,info:#56949f'
+  fi
 
   out=$(printf '%s\n' "$list" | fzf \
     --delimiter=$'\t' --with-nth=3 \
@@ -37,8 +47,7 @@ if [[ "$1" == "--run" ]]; then
     --prompt='  ' --pointer='▌' \
     --border=rounded --border-label=' Windows ' \
     --header='enter: jump · ctrl-p: pull here · esc: close' \
-    --color='bg:-1,bg+:#26233a,fg:#908caa,fg+:#e0def4,hl:#ebbcba,hl+:#ebbcba' \
-    --color='border:#403d52,label:#c4a7e7,header:#6e6a86,prompt:#eb6f92,pointer:#c4a7e7,info:#9ccfd8')
+    --color="$colors")
 
   key=$(sed -n 1p <<<"$out")
   sel=$(sed -n 2p <<<"$out")
@@ -67,13 +76,20 @@ here=$(yabai -m query --spaces --space | jq '.index')
 log launch "opening panel on space $here"
 
 # Runs in the foreground: this waits until the panel closes
-kitten panel \
-  --edge=center-sized --columns=90 --lines=16 \
-  --layer=overlay --focus-policy=exclusive \
-  -o background_opacity=0.60 \
-  -o background_blur=95 \
-  -o window_padding_width=10 \
-  "$SELF" --run 2>>"$LOG"
+if [[ "$WINDOW_PICKER_TERM" == "wezterm" ]]; then
+  # `open` (not wezterm-gui directly) so macOS gives the new window focus
+  open -n -W -a WezTerm --env WINDOW_PICKER_DEBUG="$WINDOW_PICKER_DEBUG" --args \
+    --config-file "$HOME/.dotfiles/wezterm/window_picker.lua" \
+    start --always-new-process -- "$SELF" --run 2>>"$LOG"
+else
+  kitten panel \
+    --edge=center-sized --columns=90 --lines=16 \
+    --layer=overlay --focus-policy=exclusive \
+    -o background_opacity=0.60 \
+    -o background_blur=95 \
+    -o window_padding_width=10 \
+    "$SELF" --run 2>>"$LOG"
+fi
 log launch "panel closed (exit $?)"
 
 [[ -f "$RESULT" ]] || exit 0
