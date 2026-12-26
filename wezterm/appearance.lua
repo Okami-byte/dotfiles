@@ -1,6 +1,6 @@
 -- Look shared by every WezTerm window: the main terminal (wezterm.lua) and the
 -- popups (floating_terminal, floating_notes, window_picker). Change it here.
--- Fonts live in fonts.lua.
+-- Fonts live in fonts.lua, window settings in window.lua.
 local wezterm = require("wezterm")
 local fonts = require("fonts")
 
@@ -64,36 +64,6 @@ function M.apply(config)
 	end
 
 	fonts.apply(config)
-end
-
--- Shared setup for popups. `place(screen, dims)` returns the window's x, y in pixels.
-function M.popup(config, title, place)
-	M.apply(config)
-	config.font_size = fonts.popup_size
-	config.window_decorations = "NONE" -- borderless, so yabai doesn't tile it
-	config.enable_tab_bar = false
-	config.exit_behavior = "Close"
-	config.window_close_confirmation = "NeverPrompt"
-	-- Popups start outside a login shell, so add Homebrew for nvim's tools
-	config.set_environment_variables = { PATH = "/opt/homebrew/bin:" .. (os.getenv("PATH") or "/usr/bin:/bin") }
-
-	-- toggle_popup.sh finds the window by this title
-	wezterm.on("format-window-title", function()
-		return title
-	end)
-
-	wezterm.on("gui-startup", function(cmd)
-		local _, pane, window = wezterm.mux.spawn_window(cmd or {})
-		local gui = window:gui_window()
-		gui:perform_action(wezterm.action.ToggleAlwaysOnTop, pane)
-		local screen = wezterm.gui.screens().active
-		gui:set_position(place(screen, gui:get_dimensions()))
-	end)
-end
-
-function M.center(screen, dims)
-	return screen.x + math.floor((screen.width - dims.pixel_width) / 2),
-		screen.y + math.floor((screen.height - dims.pixel_height) / 2)
 end
 
 return M

@@ -16,10 +16,10 @@ local wezterm = require("wezterm")
 -- This will hold the configuration.
 local config = wezterm.config_builder()
 
--- Colors, blur and opacity live in appearance.lua and fonts in fonts.lua, both
--- shared with the popups
-local appearance = require("appearance")
-appearance.apply(config)
+-- Colors, blur and opacity live in appearance.lua, fonts in fonts.lua, and
+-- borders, tab bar, fullscreen etc. in window.lua. The popups use them too
+require("appearance").apply(config)
+require("window").apply(config)
 
 -- This is where you actually apply your config choices
 local settings = {
@@ -125,19 +125,7 @@ local settings = {
 		},
 	},
 
-	-- Removes the macos bar at the top with the 3 buttons
-	window_decorations = "RESIZE",
-
 	font_size = 13.5,
-	-- Zooming text keeps the window size, so yabai's tiling stays put
-	adjust_window_size_when_changing_font_size = false,
-
-	-- Fullscreen (ctrl + f) covers the whole display, including beside the notch
-	macos_fullscreen_extend_behind_notch = true,
-
-	enable_tab_bar = false,
-
-	window_close_confirmation = "NeverPrompt",
 
 	--[[ colors = {
 		-- -- Kopicat
