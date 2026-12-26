@@ -103,6 +103,37 @@ function cmdPath(cmd)
 	return result
 end
 
+-- Clicks the first macOS menu bar extra found from a list of AXIdentifiers,
+-- e.g. { "com.apple.menuextra.focusmode", "com.apple.menuextra.controlcenter" }.
+-- On macOS 27 the system extras belong to MenuBarAgent, which the menus
+-- helper can't see; matching on the identifier also survives reordering.
+function clickMenuExtra(identifiers)
+	local wanted = {}
+	for _, id in ipairs(identifiers) do
+		table.insert(wanted, '"' .. id .. '"')
+	end
+	sbar.exec([[osascript -e '
+		tell application "System Events" to tell process "MenuBarAgent"
+			set found to {}
+			repeat with g in every group of menu bar 1
+				repeat with theItem in every menu bar item of g
+					try
+						set end of found to {value of attribute "AXIdentifier" of theItem, contents of theItem}
+					end try
+				end repeat
+			end repeat
+			repeat with wantedId in {]] .. table.concat(wanted, ", ") .. [[}
+				repeat with pair in found
+					if item 1 of pair is (contents of wantedId) then
+						click item 2 of pair
+						return
+					end if
+				end repeat
+			end repeat
+		end tell
+	']])
+end
+
 -- Sketchybar
 function perfbc()
 	if config.perfbc then

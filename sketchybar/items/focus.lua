@@ -8,7 +8,7 @@
 -- A Focus turned on by a schedule may not show up here (macOS keeps those
 -- elsewhere); ones turned on by hand, by a shortcut or by "smart" triggers do.
 --
--- Click: open the Focus menu in Control Center.
+-- Click: open the Focus menu (its menu bar item if shown, else Control Center).
 
 local mod = {}
 
@@ -119,7 +119,8 @@ function mod.load(icons, palette)
 	local refresh = update(icons, palette)
 	mod.item:subscribe({ "routine", "forced", "system_woke" }, refresh)
 	mod.item:subscribe("mouse.clicked", function()
-		sbar.exec(execs.menubar .. ' -s "' .. menu_items.focus_mode .. '"')
+		-- The Focus menu bar item if it's shown, else Control Center
+		clickMenuExtra({ "com.apple.menuextra.focusmode", "com.apple.menuextra.controlcenter" })
 		-- Catch the change made from the menu without waiting for the routine
 		sbar.delay(2, refresh)
 		sbar.delay(5, refresh)
