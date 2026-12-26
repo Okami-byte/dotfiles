@@ -31,7 +31,7 @@ config = {
 		gui:set_position(x, y)
 	end),
 
-	default_cwd = "/Users/fox/Notes/06 - Daily",
+	default_cwd = "/Users/fox/Notes/04 - Daily",
 
 	default_prog = {
 		"/opt/homebrew/bin/nvim",

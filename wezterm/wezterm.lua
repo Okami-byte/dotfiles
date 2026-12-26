@@ -68,7 +68,7 @@ wezterm.on("window-config-reloaded", function(window, pane)
 end)
 
 -- This is where you actually apply your config choices
-config = {
+local settings = {
 
 	-- -- Setting the term to wezterm is what allows support for undercurl
 	-- --
@@ -188,7 +188,19 @@ config = {
 	-- Opacity
 	window_background_opacity = initial_settings.window_background_opacity, -- 0.60 dark, 0.30 light
 
+	-- Same font as kitty. SF Pro is last: it has the Apple SF Symbols used in
+	-- starship.toml, which wezterm (unlike kitty) does not find on its own
+	font = wezterm.font_with_fallback({
+		"JetBrains Mono",
+		"Symbols Nerd Font Mono",
+		"Noto Color Emoji",
+		"Menlo",
+		"SF Pro",
+	}),
 	font_size = 13.5,
+
+	-- Fullscreen (ctrl + f) covers the whole display, including beside the notch
+	macos_fullscreen_extend_behind_notch = true,
 
 	enable_tab_bar = false,
 
@@ -272,5 +284,12 @@ config = {
 		-- 	},
 	}, ]]
 }
+
+-- Copy onto the config builder (not `config = {...}`, which would replace it)
+-- so wezterm reports misspelled or invalid options
+for key, value in pairs(settings) do
+	config[key] = value
+end
+
 -- return the configuration to wezterm
 return config

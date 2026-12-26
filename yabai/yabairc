@@ -77,7 +77,9 @@ yabai -m rule --add app="^(LuLu|Calculator|Software Update|Dictionary|Time Machi
 ###############################################################################
 
 # Add signal to make yabai focus the other window when I close one
-yabai -m signal --add event=window_destroyed action="yabai -m query --windows --window &> /dev/null || yabai -m window --focus recent || yabai -m window --focus first"
+# WezTerm's fullscreen also reports "destroyed" while its window still exists;
+# skip those, or focus jumps to another app every time it goes fullscreen
+yabai -m signal --add label=focus_after_close event=window_destroyed action='yabai -m query --windows | jq -e "any(.id == $YABAI_WINDOW_ID)" > /dev/null || yabai -m query --windows --window &> /dev/null || yabai -m window --focus recent || yabai -m window --focus first'
 # Add signal to focus window when I change spaces vs having to move the mouse once space is focused
 # Only falls back to the first window when nothing on the new space has focus,
 # so focusing a specific window on another space (window picker) is not overridden

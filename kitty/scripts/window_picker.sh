@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Window picker: fuzzy-find any yabai window in a small centered kitty panel.
+# Window picker: fuzzy-find any yabai window in a small centered panel.
 # skhd: alt - f (press again to close)
+#       shift + alt - f does the same in WezTerm (WINDOW_PICKER_TERM=wezterm)
 #   enter   jump to the window (switches space if needed)
 #   ctrl-p  pull the window to the current space, then focus it
 #   esc     close
@@ -23,8 +24,8 @@ if [[ "$1" == "--run" ]]; then
   trap 'rm -f "$PIDFILE"' EXIT
   log run "picker started (pid $$)"
 
-  list=$(yabai -m query --windows 2>>"$LOG" | jq -r '
-    .[] | select(.subrole == "AXStandardWindow" and (."is-minimized" | not))
+  list=$(yabai -m query --windows 2>>"$LOG" | jq -r --argjson self "$PPID" '
+    .[] | select(.pid != $self) | select(.subrole == "AXStandardWindow" and (."is-minimized" | not))
     | [.id, .space, .app, .title] | @tsv' \
     | sort -t$'\t' -k2,2n \
     | awk -F'\t' '{ printf "%s\t%s\t[%s]  %-16.16s  %s\n", $1, $2, $2, $3, $4 }')
@@ -67,13 +68,20 @@ here=$(yabai -m query --spaces --space | jq '.index')
 log launch "opening panel on space $here"
 
 # Runs in the foreground: this waits until the panel closes
-kitten panel \
-  --edge=center-sized --columns=90 --lines=16 \
-  --layer=overlay --focus-policy=exclusive \
-  -o background_opacity=0.60 \
-  -o background_blur=95 \
-  -o window_padding_width=10 \
-  "$SELF" --run 2>>"$LOG"
+if [[ "$WINDOW_PICKER_TERM" == "wezterm" ]]; then
+  # `open` (not wezterm-gui directly) so macOS gives the new window focus
+  open -n -W -a WezTerm --env WINDOW_PICKER_DEBUG="$WINDOW_PICKER_DEBUG" --args \
+    --config-file "$HOME/.dotfiles/wezterm/window_picker.lua" \
+    start --always-new-process -- "$SELF" --run 2>>"$LOG"
+else
+  kitten panel \
+    --edge=center-sized --columns=90 --lines=16 \
+    --layer=overlay --focus-policy=exclusive \
+    -o background_opacity=0.60 \
+    -o background_blur=95 \
+    -o window_padding_width=10 \
+    "$SELF" --run 2>>"$LOG"
+fi
 log launch "panel closed (exit $?)"
 
 [[ -f "$RESULT" ]] || exit 0
