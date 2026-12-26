@@ -88,6 +88,10 @@ return {
 		off = "\u{100E18}", -- cup.and.saucer
 		on = "\u{100E19}", -- cup.and.saucer.fill
 	},
+	servers = {
+		rack = "\u{F048B}", -- Nerd Font md-server
+		dot = "\u{100001}", -- circle.fill
+	},
 	pkg = "􀐛",
 	user = "􀅷",
 	control_center = "􀜊",

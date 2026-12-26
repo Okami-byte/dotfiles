@@ -29,7 +29,8 @@ config = fetchConfig(os.getenv("SKETCHYBAR_CONFIG") or "./config.lua", { -- Look
 
 	-- Behaviour
 	controls = { menu_items.bluetooth },
-	slot = "focus", -- the one item beside the user item: "focus", "caffeinate" or "agents"
+	slot = "focus", -- the one item beside the user item: "focus", "caffeinate", "servers" or "agents"
+	servers = {}, -- ssh aliases the servers item checks; set them in config.lua
 
 	-- Technical
 	window_manager = "yabai",
@@ -52,6 +53,13 @@ execs = mergeTables({
 	magick = cmdPath("magick") or cmdPath("convert") or log("lua-main", "No imagemagick in path"),
 	yabai = cmdPath("yabai") or log("lua-main", "No yabai in path"),
 	herdr = cmdPath("herdr") or log("lua-main", "No herdr in path"),
+	wezterm = cmdPath("wezterm"),
+	-- netbird installs to /usr/local/bin, which sketchybar's PATH may not have
+	netbird = cmdPath("netbird") or (function()
+		local p = "/usr/local/bin/netbird"
+		local f = io.open(p, "r")
+		return f and f:close() and p
+	end)(),
 	tmux = cmdPath("tmux") or log("lua-main", "No tmux in path"),
 	sesh = cmdPath("sesh") or log("lua-main", "No sesh in path"),
 	-- rex is only on PATH inside Rex terminals; fall back to the server bundle

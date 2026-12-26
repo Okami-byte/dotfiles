@@ -1,7 +1,7 @@
 local mod = {}
 
 -- Items that can fill the slot next to the user item (config.slot)
-local SLOT_ITEMS = { focus = true, caffeinate = true, agents = true }
+local SLOT_ITEMS = { focus = true, caffeinate = true, servers = true, agents = true }
 
 -- Setup
 function mod.setup(bar, zones, icons, palette)
