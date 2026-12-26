@@ -84,6 +84,10 @@ return {
 		["sunset.fill"] = "\u{1001B4}",
 		-- TODO: ["person.lanyardcard.fill"] = "", -- Work
 	},
+	caffeinate = {
+		off = "\u{100E18}", -- cup.and.saucer
+		on = "\u{100E19}", -- cup.and.saucer.fill
+	},
 	pkg = "􀐛",
 	user = "􀅷",
 	control_center = "􀜊",

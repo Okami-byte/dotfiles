@@ -29,7 +29,7 @@ config = fetchConfig(os.getenv("SKETCHYBAR_CONFIG") or "./config.lua", { -- Look
 
 	-- Behaviour
 	controls = { menu_items.bluetooth },
-	slot = "focus", -- the one item beside the user item: "focus" or "agents"
+	slot = "focus", -- the one item beside the user item: "focus", "caffeinate" or "agents"
 
 	-- Technical
 	window_manager = "yabai",
