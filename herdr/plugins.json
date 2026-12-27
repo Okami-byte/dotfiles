@@ -5,8 +5,8 @@
     "version": "0.18.1",
     "min_herdr_version": "0.8.2",
     "description": "Sesh-style smart workspace/session manager for Herdr",
-    "manifest_path": "/Users/fox/.dotfiles/herdr/plugins/github-installations/fullerzz.sesh-ac3fc6b2e1d3/58351-0/checkout/herdr-plugin.toml",
-    "plugin_root": "/Users/fox/.dotfiles/herdr/plugins/github-installations/fullerzz.sesh-ac3fc6b2e1d3/58351-0/checkout",
+    "manifest_path": "/Users/fox/.dotfiles/herdr/plugins/github-installations/fullerzz.sesh-ac3fc6b2e1d3/3242-0/checkout/herdr-plugin.toml",
+    "plugin_root": "/Users/fox/.dotfiles/herdr/plugins/github-installations/fullerzz.sesh-ac3fc6b2e1d3/3242-0/checkout",
     "enabled": true,
     "platforms": [
       "linux",
@@ -116,19 +116,19 @@
       "kind": "github",
       "owner": "fullerzz",
       "repo": "herdr-plugin-sesh",
-      "resolved_commit": "562e1fb743503f64906cab7a44d47b99f45565e4",
-      "managed_path": "/Users/fox/.config/herdr/plugins/github-installations/fullerzz.sesh-ac3fc6b2e1d3/58351-0/checkout",
-      "installed_unix_ms": 1797035290348
+      "resolved_commit": "5f13fcb2196b226a554aace17c425a84d3080648",
+      "managed_path": "/Users/fox/.config/herdr/plugins/github-installations/fullerzz.sesh-ac3fc6b2e1d3/3242-0/checkout",
+      "installed_unix_ms": 1798356085941
     }
   },
   {
     "plugin_id": "herdr-floax",
     "name": "herdr-floax",
-    "version": "0.6.0",
+    "version": "0.7.0",
     "min_herdr_version": "0.7.0",
     "description": "Toggle a floating scratch shell (sized popup) for the current workspace, à la tmux-floax.",
-    "manifest_path": "/Users/fox/.dotfiles/herdr/plugins/github-installations/herdr-floax-0151ef56c880/59861-0/checkout/herdr-plugin.toml",
-    "plugin_root": "/Users/fox/.dotfiles/herdr/plugins/github-installations/herdr-floax-0151ef56c880/59861-0/checkout",
+    "manifest_path": "/Users/fox/.dotfiles/herdr/plugins/github-installations/herdr-floax-0151ef56c880/3757-0/checkout/herdr-plugin.toml",
+    "plugin_root": "/Users/fox/.dotfiles/herdr/plugins/github-installations/herdr-floax-0151ef56c880/3757-0/checkout",
     "enabled": true,
     "platforms": [
       "linux",
@@ -160,6 +160,46 @@
         "command": [
           "./target/release/herdr-floax",
           "--instances-open"
+        ]
+      },
+      {
+        "id": "preset-1",
+        "title": "Toggle floating preset 1",
+        "description": "Open or dismiss the floating window running preset_1 from floax.conf.",
+        "command": [
+          "./target/release/herdr-floax",
+          "--toggle",
+          "1"
+        ]
+      },
+      {
+        "id": "preset-2",
+        "title": "Toggle floating preset 2",
+        "description": "Open or dismiss the floating window running preset_2 from floax.conf.",
+        "command": [
+          "./target/release/herdr-floax",
+          "--toggle",
+          "2"
+        ]
+      },
+      {
+        "id": "preset-3",
+        "title": "Toggle floating preset 3",
+        "description": "Open or dismiss the floating window running preset_3 from floax.conf.",
+        "command": [
+          "./target/release/herdr-floax",
+          "--toggle",
+          "3"
+        ]
+      },
+      {
+        "id": "preset-4",
+        "title": "Toggle floating preset 4",
+        "description": "Open or dismiss the floating window running preset_4 from floax.conf.",
+        "command": [
+          "./target/release/herdr-floax",
+          "--toggle",
+          "4"
         ]
       },
       {
@@ -204,9 +244,9 @@
       "kind": "github",
       "owner": "Tyru5",
       "repo": "herdr-floax",
-      "resolved_commit": "0c6df492bf5b66deb62b8841568ade4cd5c9b01f",
-      "managed_path": "/Users/fox/.config/herdr/plugins/github-installations/herdr-floax-0151ef56c880/59861-0/checkout",
-      "installed_unix_ms": 1797035297046
+      "resolved_commit": "7cfbcbb34afdc9c720b95a2a8c6c0517caa5a4bc",
+      "managed_path": "/Users/fox/.config/herdr/plugins/github-installations/herdr-floax-0151ef56c880/3757-0/checkout",
+      "installed_unix_ms": 1798356093009
     }
   },
   {
@@ -215,8 +255,8 @@
     "version": "0.26.1",
     "min_herdr_version": "0.8.2",
     "description": "Automatically generates contextual tab titles",
-    "manifest_path": "/Users/fox/.dotfiles/herdr/plugins/github-installations/herdr.auto-title-4b7d61f48ce8/62487-0/checkout/herdr-plugin.toml",
-    "plugin_root": "/Users/fox/.dotfiles/herdr/plugins/github-installations/herdr.auto-title-4b7d61f48ce8/62487-0/checkout",
+    "manifest_path": "/Users/fox/.dotfiles/herdr/plugins/github-installations/herdr.auto-title-4b7d61f48ce8/5606-0/checkout/herdr-plugin.toml",
+    "plugin_root": "/Users/fox/.dotfiles/herdr/plugins/github-installations/herdr.auto-title-4b7d61f48ce8/5606-0/checkout",
     "enabled": true,
     "platforms": [
       "linux",
@@ -283,9 +323,9 @@
       "kind": "github",
       "owner": "kryptamine",
       "repo": "herdr-auto-title",
-      "resolved_commit": "32bd1b8c571b97e73287eb3c341823cfc6a826df",
-      "managed_path": "/Users/fox/.config/herdr/plugins/github-installations/herdr.auto-title-4b7d61f48ce8/62487-0/checkout",
-      "installed_unix_ms": 1797035308589
+      "resolved_commit": "95e025d4a834027f1bd537029603b243a999ecee",
+      "managed_path": "/Users/fox/.config/herdr/plugins/github-installations/herdr.auto-title-4b7d61f48ce8/5606-0/checkout",
+      "installed_unix_ms": 1798356138272
     }
   },
   {
