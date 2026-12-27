@@ -67,10 +67,12 @@ function subprocess(args, async, callback)
     callback = callback or function() end
 
     if not pre_0_30_0 then
+        -- FIXME: figure out which exact env var needs to be stripped. (PR: #144, Issue: #106 and #139)
+        local env = os_name == "darwin" and "PATH="..os.getenv("PATH") or nil
         if async then
-            return mp.command_native_async({name = "subprocess", playback_only = true, args = args, env = "PATH="..os.getenv("PATH")}, callback)
+            return mp.command_native_async({name = "subprocess", playback_only = true, args = args, env = env}, callback)
         else
-            return mp.command_native({name = "subprocess", playback_only = false, capture_stdout = true, args = args, env = "PATH="..os.getenv("PATH")})
+            return mp.command_native({name = "subprocess", playback_only = false, capture_stdout = true, args = args, env = env})
         end
     else
         if async then
@@ -187,6 +189,8 @@ local client_script = [=[
 MPV_IPC_FD=0; MPV_IPC_PATH="%s"
 trap "kill 0" EXIT
 while [[ $# -ne 0 ]]; do case $1 in --mpv-ipc-fd=*) MPV_IPC_FD=${1/--mpv-ipc-fd=/} ;; esac; shift; done
+# local patch: quit the helper if the parent mpv dies without a clean shutdown
+( while kill -0 %d 2>/dev/null; do sleep 5; done; echo quit >&"$MPV_IPC_FD"; sleep 2; kill 0 ) &
 if echo "print-text thumbfast" >&"$MPV_IPC_FD"; then echo -n > "$MPV_IPC_PATH"; tail -f "$MPV_IPC_PATH" >&"$MPV_IPC_FD" & while read -r -u "$MPV_IPC_FD" 2>/dev/null; do :; done; fi
 ]=]
 
@@ -399,8 +403,13 @@ local function info(w, h)
     local image = properties["current-tracks/video"] and properties["current-tracks/video"]["image"]
     local albumart = image and properties["current-tracks/video"]["albumart"]
 
+    local path = properties["path"]
+    local is_pipe = path == "-" or path == "/dev/stdin" or
+        (path ~= nil and (path:find("^fd://") or path:find("^fdclose://")) ~= nil)
+
     disabled = (w or 0) == 0 or (h or 0) == 0 or
         has_vid == 0 or
+        is_pipe or
         (properties["demuxer-via-network"] and not options.network) or
         (albumart and not options.audio) or
         (image and not albumart) or
@@ -492,7 +501,7 @@ local function spawn(time)
             return
         else
             script_written = true
-            script:write(string.format(client_script, options.socket))
+            script:write(string.format(client_script, options.socket, unique))
             script:close()
             subprocess({"chmod", "+x", client_script_path}, true)
             table.insert(args, "--scripts="..client_script_path)
@@ -678,7 +687,7 @@ local function request_seek()
 end
 
 local function check_new_thumb()
-    -- the slave might start writing to the file after checking existance and
+    -- the slave might start writing to the file after checking existence and
     -- validity but before actually moving the file, so move to a temporary
     -- location before validity check to make sure everything stays consistant
     -- and valid thumbnails don't get overwritten by invalid ones
