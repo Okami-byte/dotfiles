@@ -28,9 +28,9 @@ from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import unquote, urlparse
 
 PRIORITY = ["blocked", "working", "done", "idle", "unknown"]
-RESYNC_SECS = 60  # re-list even without events, as a safety net
+RESYNC_SECS = 300  # re-list even without events, as a safety net
 RETRY_SECS = 5  # Rex server not reachable: try again after this long
-DEBOUNCE_SECS = 0.15  # let bursts of events settle before re-listing
+DEBOUNCE_SECS = 2.0  # let bursts of events settle before re-listing
 
 # Rex states -> ours. "error" needs attention just like "blocked".
 STATE_MAP = {"idle": "idle", "working": "working", "done": "done", "blocked": "blocked", "error": "blocked"}

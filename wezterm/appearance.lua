@@ -22,7 +22,7 @@ local themes = {
 			cursor_border = "#eb6f92",
 			cursor_fg = "#191724",
 		},
-		macos_window_background_blur = 95,
+		macos_window_background_blur = 85,
 		window_background_opacity = 0.60,
 	},
 }

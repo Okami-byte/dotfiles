@@ -25,9 +25,9 @@ import sys
 import threading
 
 PRIORITY = ["blocked", "working", "done", "idle", "unknown"]
-POLL_SECS = 3  # safety-net re-list; hooks wake us immediately
+POLL_SECS = 30  # safety-net re-list; hooks wake us immediately
 RETRY_SECS = 5  # no tmux server: try again after this long
-DEBOUNCE_SECS = 0.1  # let bursts of hook calls settle
+DEBOUNCE_SECS = 1.0  # let bursts of hook calls settle
 
 # pane_current_command values that mean "an agent runs here". Claude Code's
 # process title is its version number (e.g. 2.1.332).
