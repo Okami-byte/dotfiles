@@ -64,9 +64,11 @@ equalize_nodes = true
 split_by_aspect_ratio = false
 
 [settings.layout.stack]
-# yabai's stack layout keeps windows fully on top of each other
-stack_offset = 0.0
-default_orientation = "perpendicular"
+# Newspaper look: each window in a stack peeks out 40pt from behind the next.
+# Stacks fan out left to right, so alt - h / l walk through them (rift's own
+# directional focus; it stops at the ends instead of wrapping).
+stack_offset = 40.0
+default_orientation = "horizontal"
 prevent_focus_escape = false
 
 # yabai: top/bottom/left/right_padding 8, window_gap 8, external_bar all:40:0.
@@ -247,9 +249,7 @@ app_rules = [
 "Shift + Ctrl + J" = { join_window = "down" }
 "Shift + Ctrl + K" = { join_window = "up" }
 "Shift + Ctrl + L" = { join_window = "right" }
-# cycle through the stack (wraps)
-"Alt + P" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/stack_cycle.sh prev"] }
-"Alt + Tab" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/stack_cycle.sh next"] }
+# move through a stack with alt - h / l (stacks fan out left to right)
 
 # ── Workspaces ────────────────────────────────────────────────────────
 # create: jump to the next unused workspace (also the "+" in SketchyBar)

@@ -70,24 +70,19 @@ local function riftStackPos(node, id)
 		return nil
 	end
 	if (node.layout_kind or ""):find("stack") then
-		-- rift lists the visible member last, so rank members by window id instead
-		-- to get a fixed order (same order rift/scripts/stack_cycle.sh steps through)
-		local ids, member = {}, false
+		-- position from the left, in the order alt - h / l walk the stack
+		local pos, count = nil, 0
 		for _, child in ipairs(node.children or {}) do
 			local w = child.window_id
 			if w then
-				table.insert(ids, w.pid * 2 ^ 32 + w.idx)
-				member = member or (w.pid == id.pid and w.idx == id.idx)
-			end
-		end
-		if member and #ids > 1 then
-			table.sort(ids)
-			local key = id.pid * 2 ^ 32 + id.idx
-			for i, v in ipairs(ids) do
-				if v == key then
-					return i, #ids
+				count = count + 1
+				if w.pid == id.pid and w.idx == id.idx then
+					pos = count
 				end
 			end
+		end
+		if pos and count > 1 then
+			return pos, count
 		end
 	end
 	for _, child in ipairs(node.children or {}) do
