@@ -183,9 +183,10 @@ app_rules = [
 # Workspaces and displays are 0-based here, so Alt + 1 is workspace 0.
 # exec runs a program without a shell, so commands that need $HOME go through sh -c.
 #
-# Not here: alt - w window mode (left out on purpose), cmd + alt - w destroy space
-# (rift workspaces are fixed; empty ones drop out of the bar), shift + alt - x / y
-# mirror (rift has no mirror).
+# Not here: alt - w window mode (left out on purpose); cmd + alt - n / w create and
+# destroy space (rift workspaces are fixed: alt - 4..9 reach the empty ones, and
+# they drop out of the bar when left); shift + alt - p picture-in-picture (rift
+# can't keep a window on every workspace); shift + alt - x / y mirror (no mirror).
 
 # ── Popups and apps ───────────────────────────────────────────────────
 "Alt + N" = { exec = ["sh", "-c", "$HOME/.dotfiles/wezterm/toggle_popup.sh floating_notes.lua FLOATING_NOTES"] }
@@ -234,8 +235,6 @@ app_rules = [
 "Shift + Alt + R" = "toggle_orientation"
 # gaps on/off (global in rift)
 "CtrlLeft + Alt + G" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/toggle_gaps.sh"] }
-# picture-in-picture, bottom right; change the size here
-"Shift + Alt + P" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/pip.sh 595x341"] }
 
 # resize: l / k grow, h / j shrink, ~5% a press
 "Shift + Alt + H" = { resize_window_shrink = "horizontal" }
@@ -254,9 +253,6 @@ app_rules = [
 "Alt + Tab" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/stack_cycle.sh next"] }
 
 # ── Workspaces ────────────────────────────────────────────────────────
-# new workspace (jumps to the next unused one)
-"Meta + Alt + N" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/new_workspace.sh"] }
-
 "Alt + 1" = { switch_to_workspace = 0 }
 "Alt + 2" = { switch_to_workspace = 1 }
 "Alt + 3" = { switch_to_workspace = 2 }

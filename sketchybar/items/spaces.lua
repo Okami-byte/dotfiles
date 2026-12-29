@@ -481,17 +481,9 @@ local function loadRiftSpaces(zones)
 	watcher:subscribe({ "rift_workspace_changed", "rift_windows_changed", "front_app_switched", "system_woke" }, riftRefresh)
 	mod.items["rift_watcher"] = watcher
 
+	-- Plain separator: rift workspaces are fixed, so there's no "+" to create one
+	-- (alt - 4..9 go straight to the empty ones)
 	mod.items["separator"] = sbar.add("item", mod.properties.separator)
-	mod.items["separator"]:subscribe({ "mouse.entered", "mouse.exited", "mouse.clicked" }, function(env)
-		local item = mod.items["separator"]
-		if env.SENDER == "mouse.entered" then
-			item:set({ icon = { string = "􀏩" } })
-		elseif env.SENDER == "mouse.exited" then
-			item:set({ icon = { string = mod.properties.separator.icon.string } })
-		else
-			sbar.exec(os.getenv("HOME") .. "/.dotfiles/rift/scripts/new_workspace.sh")
-		end
-	end)
 
 	mod.items["front_app"] = sbar.add("item", mod.properties.front_app)
 	mod.items["front_app"]:subscribe("mouse.clicked", function(_)
