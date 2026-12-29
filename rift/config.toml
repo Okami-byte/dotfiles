@@ -71,7 +71,7 @@ left = 8
 bottom = 8
 right = 8
 
-# Overview
+# Overview: niri-style zoomed-out view of every workspace
 [settings.ui.mission_control]
 enabled = true
 fade_enabled = true
@@ -161,7 +161,7 @@ app_rules = [
 # ── Layout of the workspace ───────────────────────────────────────────
 "CtrlLeft + Alt + B" = { set_workspace_layout = { mode = "bsp" } }
 "CtrlLeft + Alt + S" = { set_workspace_layout = { mode = "stack" } }
-# Overview of every workspace
+# Overview (niri-style)
 "Alt + O" = "show_mission_control_all"
 
 # ── Focus ─────────────────────────────────────────────────────────────
