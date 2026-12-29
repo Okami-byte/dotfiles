@@ -185,7 +185,8 @@ app_rules = [
 # Workspaces and displays are 0-based here, so Alt + 1 is workspace 0.
 # exec runs a program without a shell, so commands that need $HOME go through sh -c.
 #
-# Not here: alt - w window mode (left out on purpose); shift + alt - p
+# Not here: alt - w window mode (left out on purpose); shift + ctrl - hjkl
+# join into a stack (use the stack layout instead); shift + alt - p
 # picture-in-picture (rift can't keep a window on every workspace);
 # shift + alt - x / y mirror (rift has no mirror).
 
@@ -244,12 +245,8 @@ app_rules = [
 "Shift + Alt + J" = { resize_window_shrink = "vertical" }
 
 # ── Stacks ────────────────────────────────────────────────────────────
-# stack the window with its neighbour in that direction
-"Shift + Ctrl + H" = { join_window = "left" }
-"Shift + Ctrl + J" = { join_window = "down" }
-"Shift + Ctrl + K" = { join_window = "up" }
-"Shift + Ctrl + L" = { join_window = "right" }
-# move through a stack with alt - h / l (stacks fan out left to right)
+# Stack a whole workspace with lctrl + alt - s (back to tiling: lctrl + alt - b),
+# then walk it with alt - h / l. yabai's shift + ctrl - hjkl join keys aren't here.
 
 # ── Workspaces ────────────────────────────────────────────────────────
 # create: jump to the next unused workspace (also the "+" in SketchyBar)
