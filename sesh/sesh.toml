@@ -73,12 +73,15 @@ icon = "󱙺 "
 path = "~/.claude"
 startup_command = "claude && exit"
 
-# tmux always creates a first window for a session; sesh appends `windows`
-# after it. So the first window is bay-station (renamed here), not an extra.
+# The multiplexer always creates a first window for a session; sesh appends
+# `windows` after it and has no setting to name that first one. So the
+# startup command renames it to bay-station: with tmux inside tmux, else with
+# rex (no window argument renames the window holding $REX_BLOCK). Written to
+# run in both fish and zsh.
 [[session]]
 name = "remote-hosts"
 path = "/Users/fox/.ssh"
-startup_command = "tmux rename-window bay-station && ssh Bay-Station && exit"
+startup_command = '[ -n "$TMUX" ] && tmux rename-window bay-station || rex window rename bay-station; ssh Bay-Station && exit'
 windows = ["vps","prod-1"]
 
 [[window]]
