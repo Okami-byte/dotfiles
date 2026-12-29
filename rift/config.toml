@@ -226,9 +226,12 @@ app_rules = [
 "Shift + Alt + D" = [{ move_window_to_display = { selector = "down" } }, { focus_display = "down" }]
 
 # ── Window state ──────────────────────────────────────────────────────
+# close the focused window: same as clicking its red button (or Cmd + W), so
+# the app keeps running and asks about unsaved work as usual
+"Alt + W" = "close_window"
 # float: centered, half the screen (yabai's --grid 4:4:1:1:2:2)
 "Shift + Alt + Space" = { toggle_window_floating = { center = true, size = { w = 1272, h = 692 } } }
-# maximize inside the gaps (yabai's zoom-fullscreen)
+# maximize inside the gaps
 "Shift + Alt + M" = "toggle_fullscreen_within_gaps"
 "Shift + Alt + E" = "balance"
 # rotate: rift flips the split around the focused window
