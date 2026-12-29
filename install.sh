@@ -119,7 +119,7 @@ if [[ -d "$DOTFILES_DIR/.git" ]]; then
     if git -C "$DOTFILES_DIR" submodule update --init --recursive --quiet -- "$sub"; then
       ok "Submodule $sub ready"
     else
-      warn "Could not set up submodule $sub. Run: git -C $DOTFILES_DIR submodule update --init -- $sub"
+      warn "Could not set up submodule $sub. If $DOTFILES_DIR/$sub has leftover files, move them aside, then run: git -C $DOTFILES_DIR submodule update --init -- $sub"
     fi
   done < <(git -C "$DOTFILES_DIR" config -f .gitmodules --get-regexp '\.path$')
 else
