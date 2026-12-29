@@ -201,7 +201,23 @@ rex.action({
 		if run_sesh(ctx, { "url", "--list", "--history", "2000" }):match("^%s*$") then
 			error("No URLs in this pane", 0)
 		end
-		sesh_popup(ctx, { "url", "--history", "2000" }, 0.8)
+		-- sesh url reads the focused pane, so open the popup without focus, let
+		-- sesh read this pane, then move focus into the popup for the picker.
+		local ok, err = rex.session.new_layer({
+			bounds = { 0.1, 0.1, 0.8, 0.8 },
+			focus = false,
+			layout = rex.layout.block({
+				flavor = "com.superlogical.terminal.shell",
+				options = {
+					command = { "env", "SESH_REX_CLIENT=" .. (ctx.client_id or ""), sesh, "url", "--history", "2000" },
+				},
+			}),
+		})
+		if ok == nil then
+			error(err, 0)
+		end
+		rex.exec({ "/bin/sleep", "0.4" }, { timeout = 2 }) -- rex.sleep/after aren't in actions
+		rex.call("session.focus_block", { session_id = ctx.session_id, block_id = ok.block_ids[1] })
 	end,
 })
 
@@ -218,7 +234,7 @@ rex.bind(leader .. ">;", "sesh_pick")
 rex.bind(leader .. ">shift+1", "sesh_pick_tagged") -- !
 rex.bind(leader .. ">w", "sesh_worktree")
 rex.bind(leader .. ">shift+w", "sesh_windows")
-rex.bind(leader .. ">shift+o", "sesh_url")
+rex.bind(leader .. ">u", "sesh_url")
 rex.bind(leader .. ">shift+l", "sesh_last")
 
 -- ── Where am I ────────────────────────────────────────────────────────
