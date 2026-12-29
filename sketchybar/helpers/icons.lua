@@ -28,6 +28,10 @@ return {
 		p25 = "􀛩",
 		p0 = "􀛪",
 	},
+	bluetooth = {
+		on = "󰂯",
+		off = "󰂲",
+	},
 	wifi = {
 		disconnected = "􀙈",
 		error = "􀙥",

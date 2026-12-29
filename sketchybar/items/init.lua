@@ -62,7 +62,8 @@ function mod.setup(bar, zones, icons, palette)
 
 	mod.pkgs = require("items.pkgs").setup(icons, palette)
 	mod.user = require("items.user").setup(icons, palette)
-	mod.focus = require("items.focus").setup(icons, palette)
+	-- items/focus.lua (Focus / Do Not Disturb) is kept but not loaded; Bluetooth took its slot
+	mod.bluetooth = require("items.bluetooth").setup(icons, palette)
 
 	mod.separator = require("items.separator").setup(zones, icons, palette)
 	mod.player = require("items.player").setup(bar, icons, palette)
@@ -92,15 +93,15 @@ function mod.load(zones, icons, palette)
 
 	mod.pkgs.load(icons, palette).item:set({ padding_left = 0 })
 	mod.user.load()
-	mod.focus.load(icons, palette)
+	mod.bluetooth.load(icons, palette)
 
-	if mod.focus.item then
+	if mod.bluetooth.item then
 		mod.user.item:set({ padding_left = 0 })
 	end
 
 	if config.controls ~= nil and next(config.controls) ~= nil then
-		if mod.focus.item then
-			mod.focus.item:set({ padding_left = 0 })
+		if mod.bluetooth.item then
+			mod.bluetooth.item:set({ padding_left = 0 })
 		else
 			mod.user.item:set({ padding_left = 0 })
 		end
@@ -140,7 +141,7 @@ function mod.load(zones, icons, palette)
 	zones.brackets.dynamic_brackets[4] = {
 		mod.pkgs.item,
 		mod.user.item,
-		mod.focus.item,
+		mod.bluetooth.item,
 		["bracket"] = { show = false },
 		["on_right_click"] = function(separator, _)
 			mod.cpu.toggle(separator, icons)
