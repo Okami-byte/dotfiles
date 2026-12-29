@@ -4,16 +4,33 @@ require("helpers")
 -- Globals
 os_version = macOSversion()
 
+-- Native menu bar extras, clicked with clickMenuExtra(item.ids). `ids` are
+-- AXIdentifiers tried in order; the first one present in the menu bar wins.
+-- A module set to "Don't Show in Menu Bar" has no extra to click, so each
+-- ends with Control Center, which holds the same controls.
+-- `alias` is the window name sketchybar's alias items use (controls.lua).
+local CONTROL_CENTER = "com.apple.menuextra.controlcenter"
+local function extra(ids, alias)
+	table.insert(ids, CONTROL_CENTER)
+	return { ids = ids, alias = alias }
+end
+
 menu_items = {
-	control_center = "Control Center,BentoBox-0",
-	sound = "Control Center,Sound",
-	wifi = "Control Center,WiFi",
-	battery = "Control Center,Battery",
-	display = "Control Center,Display",
-	user_switcher = "Control Center,UserSwitcher",
-	bluetooth = "Control Center,Bluetooth",
-	media_player = "Control Center,NowPlaying",
-	focus_mode = "Control Center,Focus",
+	control_center = { ids = { CONTROL_CENTER }, alias = "Control Center,BentoBox-0" },
+	clock = extra({ "com.apple.menuextra.clock" }),
+	sound = extra({ "com.apple.menuextra.sound" }, "Control Center,Sound"),
+	video = extra({ "com.apple.menuextra.audiovideo" }),
+	wifi = extra({ "com.apple.menuextra.wifi" }, "Control Center,WiFi"),
+	battery = extra({ "com.apple.menuextra.battery" }, "Control Center,Battery"),
+	display = extra({ "com.apple.menuextra.display" }, "Control Center,Display"),
+	user_switcher = extra({ "com.apple.menuextra.user" }, "Control Center,UserSwitcher"),
+	bluetooth = extra({ "com.apple.menuextra.bluetooth" }, "Control Center,Bluetooth"),
+	-- While media plays, macOS 27 can show a Live Activity pill in place of the Now Playing extra
+	media_player = extra({
+		"com.apple.menuextra.now-playing",
+		"live-activity-pill-com.apple.MediaRemoteUIService",
+	}, "Control Center,NowPlaying"),
+	focus_mode = extra({ "com.apple.menuextra.focusmode" }, "Control Center,Focus"),
 }
 
 -- Fetch config with given defaults

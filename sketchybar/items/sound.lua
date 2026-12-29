@@ -68,7 +68,7 @@ local function toggleSlider(slider)
 				slider = { width = mod.state.slider and 100 or 0 },
 			}, nil, true)
 		elseif env.INFO.button == "right" then
-			sbar.exec(execs.menubar .. string.format(' -s "%s"', menu_items.sound))
+			clickMenuExtra(menu_items.sound.ids)
 		end
 	end
 end

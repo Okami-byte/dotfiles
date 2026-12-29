@@ -213,7 +213,7 @@ function mod.load(items, icons, palette)
 		if env.INFO.button == "left" then
 			popup.toggle(mod.item, fetch_details)
 		else
-			sbar.exec(execs.menubar .. string.format(' -s "%s"', menu_items.wifi))
+			clickMenuExtra(menu_items.wifi.ids)
 		end
 	end)
 	mod.item:subscribe({ "mouse.entered", "mouse.exited" }, function(env)

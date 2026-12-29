@@ -33,35 +33,21 @@ end
 function mod.load()
 	local item = sbar.add("item", mod.properties.control_center)
 	item:subscribe("mouse.clicked", function(env)
-		sbar.exec([[osascript -e '
-			tell application "System Events"
-				tell process "MenuBarAgent"
-					repeat with g in every group of menu bar 1
-						repeat with theItem in every menu bar item of g
-							try
-								if (value of attribute "AXIdentifier" of theItem) is "com.apple.menuextra.controlcenter" then
-									click theItem
-									return
-								end if
-							end try
-						end repeat
-					end repeat
-				end tell
-			end tell
-		']])
+		clickMenuExtra(menu_items.control_center.ids)
 	end)
 
 	mod.control_center = item
 	return mod
 end
 
-function mod.alias(alias_name)
-	local item = sbar.add("alias", alias_name, mod.properties.alias)
+-- menu_item: an entry of menu_items (init.lua)
+function mod.alias(menu_item)
+	local item = sbar.add("alias", menu_item.alias, mod.properties.alias)
 	item:subscribe("mouse.clicked", function(env)
-		sbar.exec(execs.menubar .. ' -s "' .. alias_name .. '"')
+		clickMenuExtra(menu_item.ids)
 	end)
 
-	mod.items[alias_name] = item
+	mod.items[menu_item] = item
 	return mod
 end
 

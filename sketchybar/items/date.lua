@@ -66,24 +66,9 @@ function mod.load()
 	end)
 
 	mod.item:subscribe("mouse.clicked", function(env)
-		-- Right-click: open the native clock menu (AXIdentifier lookup, works on macOS 27 MenuBarAgent)
+		-- Right-click: open the native clock menu
 		if env.BUTTON == "right" then
-			sbar.exec([[osascript -e '
-				tell application "System Events"
-					tell process "MenuBarAgent"
-						repeat with g in every group of menu bar 1
-							repeat with theItem in every menu bar item of g
-								try
-									if (value of attribute "AXIdentifier" of theItem) is "com.apple.menuextra.clock" then
-										click theItem
-										return
-									end if
-								end try
-							end repeat
-						end repeat
-					end tell
-				end tell
-			']])
+			clickMenuExtra(menu_items.clock.ids)
 			return
 		end
 
