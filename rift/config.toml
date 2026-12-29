@@ -81,6 +81,16 @@ right = 8
 horizontal = 8
 vertical = 8
 
+# The laptop screen: rift's usable area there already starts 38pt down (the notch
+# strip), while SketchyBar still sits at the very top. A top gap of 10 puts windows
+# at the same height (y = 48) as on the external monitor. "builtin" means the Mac's
+# own screen, whichever Mac this is.
+[settings.layout.gaps.per_display.builtin.outer]
+top = 10
+left = 8
+bottom = 8
+right = 8
+
 # Rift's own Overview (niri-style). Takes the place of yabai's expose, which the
 # sketchybar front-app pill opens when clicked. No hotkey for it, same as yabai.
 [settings.ui.mission_control]
