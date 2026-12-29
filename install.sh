@@ -221,6 +221,17 @@ else
   warn "bat cache --build failed."
 fi
 
+# rift-pip: picture-in-picture plugin for rift (shift + alt - p in rift/config.toml).
+# Built from source, pinned to the reviewed commit. Rift needs Screen Recording access.
+if [[ -x "$HOME/.cargo/bin/rift-pip" ]]; then
+  ok "rift-pip already installed"
+elif command -v cargo &>/dev/null &&
+  cargo install --quiet --git https://github.com/acsandmann/rift-pip --rev 1e50ee7 --locked &>/dev/null; then
+  ok "rift-pip"
+else
+  warn "rift-pip failed. Run: cargo install --git https://github.com/acsandmann/rift-pip --rev 1e50ee7 --locked"
+fi
+
 # ── Sketchybar ───────────────────────────────────────────────────────────
 
 header "Sketchybar"

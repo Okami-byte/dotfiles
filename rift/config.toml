@@ -186,9 +186,8 @@ app_rules = [
 # exec runs a program without a shell, so commands that need $HOME go through sh -c.
 #
 # Not here: alt - w window mode (left out on purpose); shift + ctrl - hjkl
-# join into a stack (use the stack layout instead); shift + alt - p
-# picture-in-picture (rift can't keep a window on every workspace);
-# shift + alt - x / y mirror (rift has no mirror).
+# join into a stack (use the stack layout instead); shift + alt - x / y mirror
+# (rift has no mirror).
 
 # ── Popups and apps ───────────────────────────────────────────────────
 "Alt + N" = { exec = ["sh", "-c", "$HOME/.dotfiles/wezterm/toggle_popup.sh floating_notes.lua FLOATING_NOTES"] }
@@ -235,6 +234,11 @@ app_rules = [
 # rotate: rift flips the split around the focused window
 "Alt + R" = "toggle_orientation"
 "Shift + Alt + R" = "toggle_orientation"
+# picture-in-picture (rift-pip plugin): mirrors the focused window into a small
+# floating window in the bottom right that stays on every workspace. Press again
+# to close it (or hover its top-left corner for the close button; click it to jump
+# to the real window). Needs Screen Recording permission for Rift.
+"Shift + Alt + P" = { exec = ["sh", "-c", "pkill -x rift-pip || $HOME/.cargo/bin/rift-pip --bottom_right >/dev/null 2>&1 &"] }
 # gaps on/off (global in rift)
 "CtrlLeft + Alt + G" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/toggle_gaps.sh"] }
 
