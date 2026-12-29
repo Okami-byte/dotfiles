@@ -267,9 +267,10 @@ rex.action({
 			end
 		end
 
-		-- The header holds a ~3-column icon; the frame takes about 3 rows.
+		-- The header holds a ~3-column icon. 2.6 rows is about the header plus a
+		-- thin strip of body; much under that and Rex can't lay the pane out.
 		local w = math.min((#label + 7) / cols, 0.5)
-		local h = math.min(4 / rows, 0.2)
+		local h = math.min(2.6 / rows, 0.2)
 		local ok, err = rex.session.new_layer({
 			bounds = { 0.005, 1 - h - 0.005, w, h },
 			focus = false,
