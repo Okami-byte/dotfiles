@@ -229,6 +229,8 @@ app_rules = [
 # close the focused window: same as clicking its red button (or Cmd + W), so
 # the app keeps running and asks about unsaved work as usual
 "Alt + W" = "close_window"
+# quit the focused app (like Cmd + Q, so unsaved work still gets a prompt)
+"Shift + Alt + W" = { exec = ["osascript", "-e", "tell application (path to frontmost application as text) to quit"] }
 # float: centered, half the screen (yabai's --grid 4:4:1:1:2:2)
 "Shift + Alt + Space" = { toggle_window_floating = { center = true, size = { w = 1272, h = 692 } } }
 # maximize inside the gaps
