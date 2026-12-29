@@ -5,6 +5,9 @@
 #  \/ | \_/|   |_/\_/|_/
 
 
+# yabai keymap. skhd only runs while yabai is the window manager; rift has the
+# same keys built in (rift/config.toml [keys]). Switch with scripts/wm.sh.
+
 # SCRIPTS
 # Popups in WezTerm: daily note, quick terminal, window picker
 alt - n : $HOME/.dotfiles/wezterm/toggle_popup.sh floating_notes.lua FLOATING_NOTES
@@ -130,14 +133,10 @@ shift + alt - 7 : yabai -m window --space 7;
 shift + alt - 8 : yabai -m window --space 8;
 shift + alt - 9 : yabai -m window --space 9;
 
-:: default : sketchybar --trigger skhd_enabled SKHD_ENABLED=false; sketchybar --trigger request_bg REQUEST_BG=false; sketchybar --trigger skhd_mode MODE=default
-:: bg_select : sketchybar --trigger skhd_enabled SKHD_ENABLED=false; sketchybar --trigger request_bg REQUEST_BG=true;
-
 # ── Window mode ───────────────────────────────────────────────────────
 # alt - w enters, esc or alt - w leaves. Single keys, no modifiers to hold.
 # "@" captures all keys while in the mode so stray letters don't get typed.
-# SketchyBar shows a "window" flash next to the front app while it's active.
-:: window @ : sketchybar --trigger skhd_mode MODE=window
+:: window @
 
 alt - w ; window
 window < alt - w ; default

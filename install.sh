@@ -221,6 +221,25 @@ else
   warn "bat cache --build failed."
 fi
 
+# rift-pip: picture-in-picture plugin for rift (shift + alt - p in rift/config.toml).
+# Built from source, pinned to the reviewed commit, with rift/rift-pip-size.patch
+# (595x341 instead of 480x480). Rift needs Screen Recording access.
+if [[ -x "$HOME/.cargo/bin/rift-pip" ]]; then
+  ok "rift-pip already installed"
+else
+  RIFTPIP_TMP="$(mktemp -d)"
+  if command -v cargo &>/dev/null &&
+    git clone --quiet https://github.com/acsandmann/rift-pip "$RIFTPIP_TMP" &&
+    git -C "$RIFTPIP_TMP" checkout --quiet 1e50ee7 &&
+    git -C "$RIFTPIP_TMP" apply "$DOTFILES_DIR/rift/rift-pip-size.patch" &&
+    cargo install --quiet --path "$RIFTPIP_TMP" --locked &>/dev/null; then
+    ok "rift-pip"
+  else
+    warn "rift-pip failed. Clone acsandmann/rift-pip at 1e50ee7, apply rift/rift-pip-size.patch, then cargo install --path ."
+  fi
+  rm -rf "$RIFTPIP_TMP"
+fi
+
 # ── Sketchybar ───────────────────────────────────────────────────────────
 
 header "Sketchybar"
@@ -347,7 +366,7 @@ fi
 cat <<EOF
   Still to do by hand (macOS requires it):
     1. System Settings -> Privacy & Security
-         Accessibility:    yabai, skhd, kitty
+         Accessibility:    yabai, skhd, kitty (and Rift, if you switch to it)
          Input Monitoring: skhd, Karabiner-Elements
     2. Open Karabiner-Elements and approve its driver extension.
     3. For yabai's scripting addition, partly disable SIP from Recovery:

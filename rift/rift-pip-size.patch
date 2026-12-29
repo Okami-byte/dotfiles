@@ -1,0 +1,15 @@
+diff --git a/src/main.rs b/src/main.rs
+index 7348e81..c641501 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -35,8 +35,8 @@ unsafe extern "C" {
+     fn CVPixelBufferGetIOSurface(buffer: *mut c_void) -> *mut c_void;
+ }
+ 
+-const W: f64 = 480.;
+-const H: f64 = 480.;
++const W: f64 = 595.;
++const H: f64 = 341.;
+ const CLOSE: f64 = 22.;
+ const INSET: f64 = 10.;
+ const MARGIN: f64 = 20.;

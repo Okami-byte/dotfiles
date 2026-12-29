@@ -48,7 +48,7 @@ config = fetchConfig(os.getenv("SKETCHYBAR_CONFIG") or "./config.lua", { -- Look
 	controls = {}, -- menu_items entries mirrored as alias items (aliases can't see macOS 27's MenuBarAgent extras)
 
 	-- Technical
-	window_manager = "yabai",
+	window_manager = "auto", -- "auto" asks scripts/wm.sh which of yabai / rift is active
 	notch_width = 180,
 	cpu_update_freq = 2,
 	agent_mux = "tmux", -- where the agents item reads agent status: "tmux", "herdr" or "rex"
@@ -67,6 +67,7 @@ execs = mergeTables({
 	identify = cmdPath("identify") or log("lua-main", "No imagemagick in path"),
 	magick = cmdPath("magick") or cmdPath("convert") or log("lua-main", "No imagemagick in path"),
 	yabai = cmdPath("yabai") or log("lua-main", "No yabai in path"),
+	rift = cmdPath("rift-cli") or "/opt/homebrew/bin/rift-cli",
 	herdr = cmdPath("herdr") or log("lua-main", "No herdr in path"),
 	wezterm = cmdPath("wezterm"),
 	-- netbird installs to /usr/local/bin, which sketchybar's PATH may not have
@@ -87,6 +88,14 @@ execs = mergeTables({
 		return f and f:close() and p
 	end)() or log("lua-main", "No rex in path"),
 }, config.execs)
+
+-- "auto": follow whichever window manager scripts/wm.sh reports (it switches
+-- between yabai and rift and reloads the bar)
+if config.window_manager == "auto" then
+	local wm = shellEval(os.getenv("HOME") .. "/.dotfiles/scripts/wm.sh current 2>/dev/null"):match("%a+")
+	config.window_manager = wm or "yabai"
+	log("lua-main", "window manager: " .. config.window_manager)
+end
 
 local colors = require("helpers/colors")
 local palette = colors.getColorPalette(colors.resolveThemeName(config), config.transparency and 180 or 1000) -- Put a huge alpha value to prevent adjusts

@@ -127,6 +127,12 @@ startup = 'nvim yabairc'
 preview = 'bat --style=snip --color=always ~/.dotfiles/yabai/yabairc'
 
 [[workspace]]
+name = 'rift config 󰚀 '
+path = '~/.dotfiles/rift'
+startup = 'nvim config.toml'
+preview = 'bat --style=snip --color=always ~/.dotfiles/rift/config.toml'
+
+[[workspace]]
 name = 'skhd config 󰚀 '
 path = '~/.dotfiles/skhd'
 startup = 'nvim skhdrc'

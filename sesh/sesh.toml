@@ -154,6 +154,12 @@ startup_command = "nvim yabairc && exit"
 preview_command = "bat --style=snip --color=always ~/.dotfiles/yabai/yabairc"
 
 [[session]]
+name = "rift config"
+path = "~/.dotfiles/rift"
+startup_command = "nvim config.toml && exit"
+preview_command = "bat --style=snip --color=always ~/.dotfiles/rift/config.toml"
+
+[[session]]
 name = "skhd config"
 path = "~/.dotfiles/skhd"
 startup_command = "nvim skhdrc && exit"

@@ -123,7 +123,17 @@ function mod.show(bool)
 		mod.items["front_app"]:set({ drawing = bool })
 	end
 
-	if config.window_manager == "yabai" then
+	if config.window_manager == "rift" then
+		-- like yabai, but empty workspaces past the first three stay hidden
+		for i = 1, mod.space_count do
+			local item = mod.items[i]
+			local on = bool and item.state.drawn ~= false
+			sequencedAnimation(item, "tanh", 30, on and { drawing = true } or nil, {
+				width = on and "dynamic" or 0,
+				label = { width = (on and item.state.appc > 0 and not item.state.selected) and "dynamic" or 0 },
+			}, { drawing = on }, true)
+		end
+	elseif config.window_manager == "yabai" then
 		for i = 1, mod.space_count do
 			sequencedAnimation(mod.items[i], "tanh", 30, bool and {drawing = true } or nil, {
 				width = bool and "dynamic" or 0,
@@ -269,9 +279,6 @@ local function loadYabaiSpaces(zones)
 	end)
 
 	require("helpers.front_app").attach(mod.items["front_app"])
-
-	-- Layout flash to the right of the front app (bsp / stack / float / zoom)
-	mod.items["yabai_state"] = require("items.yabai_state").attach(mod.palette)
 end
 
 -- ─── Aerospace ───────────────────────────────────────────────────────────────
@@ -355,87 +362,148 @@ local function loadAerospaceSpaces(zones)
 	mod.items["separator"] = sbar.add("item", mod.properties.separator)
 end
 
--- ─── Rift ────────────────────────────────────────────────────────────────────
+-- ─── Rift ───────────────────────────────────────────────────────────────────
+-- Driven by rift's events (rift/config.toml run_on_start turns them into
+-- sketchybar triggers). Workspaces 1-3 always show; the rest only while they
+-- hold windows or are active.
 
-local function riftWorkspaceChanged(item, space_name)
-	return function(env)
-		local focused =
-			shellEval("rift-cli query workspaces 2>/dev/null | jq -r '.[] | select(.is_active == true) | .name'")
-		item.state.selected = (focused == space_name)
+local RIFT_KEEP = 3
 
-		local escaped = space_name:gsub('"', '\\"')
-		local windows_raw = shellEval(
-			string.format(
-				"rift-cli query workspaces 2>/dev/null | jq -r '.[] | select(.name == \"%s\") | .windows[].bundle_id'",
-				escaped
-			)
-		)
-
-		local bundle_list = (windows_raw ~= "") and strSplit(windows_raw, "\n") or {}
-		local icon_strip, c = buildIconStrip(bundle_list)
-		item.state.appc = c
-
-		local show = not item.state.selected and c > 0
-
-		sequencedAnimation(item, "tanh", 15, { label = { string = icon_strip } }, {
-			icon = { highlight = item.state.selected },
-			label = { width = show and "dynamic" or 0 },
-		}, nil, true)
-	end
-end
-
-local function riftClick(space_name)
-	return function(env)
-		local escaped = space_name:gsub('"', '\\"')
-		sbar.exec(
-			string.format(
-				"rift-cli query workspaces | jq -r --arg name \"%s\" '.[] | select(.name == $name) | .index' | xargs -I{} rift-cli execute workspace switch {}",
-				escaped
-			)
-		)
-	end
-end
-
-local function riftMouseHover(item)
-	return function(env)
-		if item.state.appc > 0 and not item.state.selected then
-			sbar.exec(execs.ft_haptic)
+local function riftCountApps(windows)
+	local apps, c = {}, 0
+	for _, w in ipairs(windows or {}) do
+		local app = w.app_name or w.bundle_id
+		if app then
+			if not apps[app] then
+				c = c + 1
+			end
+			apps[app] = (apps[app] or 0) + 1
 		end
 	end
+	return apps, c
+end
+
+local function riftIconStrip(apps)
+	local names = {}
+	for app in pairs(apps) do
+		table.insert(names, app)
+	end
+	table.sort(names)
+	local strip = ""
+	for _, app in ipairs(names) do
+		strip = strip .. to_formatted_icon(app, apps[app]) .. " "
+	end
+	return strip:match("^(.-)%s*$")
+end
+
+local function riftUpdateItem(item, ws)
+	local apps, c = riftCountApps(ws.windows)
+	local selected = ws.is_active == true
+	local was_drawn = item.state.drawn
+	local drawn = ws.index < RIFT_KEEP or c > 0 or selected
+
+	item.state.apps = apps
+	item.state.appc = c
+	item.state.selected = selected
+	item.state.drawn = drawn
+
+	if not drawn then
+		if was_drawn ~= false then
+			item:set({ drawing = false })
+		end
+		return
+	end
+
+	local show = not selected and c > 0
+	sequencedAnimation(item, "tanh", 15, {
+		drawing = true,
+		label = { string = riftIconStrip(apps) },
+		background = { drawing = show },
+	}, {
+		icon = { highlight = selected },
+		label = { width = show and "dynamic" or 0 },
+	}, nil, was_drawn ~= false)
+end
+
+local function riftRefresh()
+	sbar.exec(execs.rift .. " query workspaces 2>/dev/null", function(workspaces)
+		if type(workspaces) ~= "table" then
+			return
+		end
+		for _, ws in ipairs(workspaces) do
+			local item = mod.items[ws.index + 1]
+			if item then
+				riftUpdateItem(item, ws)
+			end
+		end
+	end)
 end
 
 local function loadRiftSpaces(zones)
-	sbar.add("event", "rift_workspace_changed")
-
-	local workspaces_raw = shellEval("rift-cli query workspaces 2>/dev/null | jq -r '.[] | .name'")
-	local workspaces = strSplit(workspaces_raw, "\n")
-
-	local idx = 1
-	for _, space_name in ipairs(workspaces) do
-		if space_name ~= "" then
-			local item_key = space_name:gsub(" ", "__")
-
-			local item = sbar.add(
-				"item",
-				"space." .. item_key,
-				mergeTables(mod.properties.space, {
-					icon = { string = space_name },
-				})
-			)
-
-			item.state = { appc = 0, selected = false }
-
-			mod.items[item_key] = item
-			zones.brackets.spaces[idx] = item
-			idx = idx + 1
-
-			item:subscribe("rift_workspace_changed", riftWorkspaceChanged(item, space_name))
-			item:subscribe("mouse.clicked", riftClick(space_name))
-			item:subscribe("mouse.entered", riftMouseHover(item))
-		end
+	for _, event in ipairs({ "rift_workspace_changed", "rift_windows_changed" }) do
+		sbar.add("event", event)
 	end
 
+	-- One item per rift workspace: keep in sync with default_workspace_count in
+	-- rift/config.toml. (Not asked from rift: rift-cli blocks while rift is starting,
+	-- which would hang the bar's load.)
+	local count = 9
+	mod.space_count = count
+
+	for i = 1, count do
+		local item = sbar.add(
+			"item",
+			"space." .. i,
+			mergeTables(mod.properties.space, {
+				associated_display = "active",
+				drawing = i <= RIFT_KEEP,
+				icon = { string = i },
+			})
+		)
+
+		item.state = { apps = {}, appc = 0, selected = false, drawn = i <= RIFT_KEEP }
+
+		mod.items[i] = item
+		zones.brackets.spaces[i] = item
+
+		item:subscribe("mouse.clicked", function(env)
+			if env.BUTTON == "right" then
+				-- close the workspace: its windows move one workspace back
+				sbar.exec(os.getenv("HOME") .. "/.dotfiles/rift/scripts/destroy_workspace.sh " .. (i - 1))
+			else
+				sbar.exec(execs.rift .. " execute workspace switch " .. (i - 1))
+			end
+		end)
+		item:subscribe("mouse.entered", yabaiMouseHover(item))
+	end
+
+	-- One watcher refreshes every workspace per event (a single rift query)
+	local watcher = sbar.add("item", "rift_spaces_watcher", { drawing = false, updates = true })
+	watcher:subscribe({ "rift_workspace_changed", "rift_windows_changed", "front_app_switched", "system_woke" }, riftRefresh)
+	mod.items["rift_watcher"] = watcher
+
 	mod.items["separator"] = sbar.add("item", mod.properties.separator)
+	mod.items["separator"]:subscribe({ "mouse.entered", "mouse.exited", "mouse.clicked" }, function(env)
+		local item = mod.items["separator"]
+		if env.SENDER == "mouse.entered" then
+			item:set({ icon = { string = "􀏩" } })
+		elseif env.SENDER == "mouse.exited" then
+			item:set({ icon = { string = mod.properties.separator.icon.string } })
+		else
+			-- new workspace: jumps to the next unused one
+			sbar.exec(os.getenv("HOME") .. "/.dotfiles/rift/scripts/new_workspace.sh")
+		end
+	end)
+
+	mod.items["front_app"] = sbar.add("item", mod.properties.front_app)
+	mod.items["front_app"]:subscribe("mouse.clicked", function(_)
+		-- rift's Overview (niri-style)
+		sbar.exec(execs.rift .. " execute mission-control show-all")
+	end)
+
+	require("helpers.front_app").attach(mod.items["front_app"])
+
+	riftRefresh()
 end
 
 -- ─── Dispatch ────────────────────────────────────────────────────────────────
