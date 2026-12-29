@@ -6,9 +6,6 @@
 # ╚═╝  ╚═╝╚═╝╚═╝        ╚═╝
 # A tiling window manager for macOS
 # https://github.com/acsandmann/rift
-#
-# Hot reloads on save.
-# Reference: /opt/homebrew/opt/rift/share/rift/rift.default.toml
 
 [settings]
 # Reduce Motion is on in macOS, so rift must ignore it for animations to run
