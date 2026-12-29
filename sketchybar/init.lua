@@ -75,6 +75,7 @@ execs = mergeTables({
 		local f = io.open(p, "r")
 		return f and f:close() and p
 	end)(),
+	macmon = cmdPath("macmon") or log("lua-main", "No macmon in path"),
 	blueutil = cmdPath("blueutil") or "/opt/homebrew/bin/blueutil",
 	tmux = cmdPath("tmux") or log("lua-main", "No tmux in path"),
 	sesh = cmdPath("sesh") or log("lua-main", "No sesh in path"),
