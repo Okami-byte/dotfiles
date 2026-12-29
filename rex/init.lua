@@ -301,7 +301,7 @@ rex.action({
 			layout = rex.layout.block({
 				flavor = "com.superlogical.terminal.shell",
 				label = label,
-				options = { command = { "sh", "-c", 'printf "\\033[?25l%s" "$1"; sleep 1', "sh", label } },
+				options = { command = { "sh", "-c", 'printf "\\033[?25l%s" "$1"; sleep 2', "sh", label } },
 			}),
 		})
 		if ok == nil then
