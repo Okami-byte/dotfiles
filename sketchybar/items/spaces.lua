@@ -280,8 +280,6 @@ local function loadYabaiSpaces(zones)
 
 	require("helpers.front_app").attach(mod.items["front_app"])
 
-	-- Layout flash to the right of the front app (bsp / stack / float / zoom)
-	mod.items["yabai_state"] = require("items.yabai_state").attach(mod.palette)
 end
 
 -- ─── Aerospace ───────────────────────────────────────────────────────────────
@@ -503,8 +501,6 @@ local function loadRiftSpaces(zones)
 
 	require("helpers.front_app").attach(mod.items["front_app"])
 
-	-- Layout flash to the right of the front app (bsp / stack / float / zoom)
-	mod.items["yabai_state"] = require("items.yabai_state").attach(mod.palette)
 
 	riftRefresh()
 end
