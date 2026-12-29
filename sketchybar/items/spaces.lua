@@ -279,7 +279,6 @@ local function loadYabaiSpaces(zones)
 	end)
 
 	require("helpers.front_app").attach(mod.items["front_app"])
-
 end
 
 -- ─── Aerospace ───────────────────────────────────────────────────────────────
@@ -364,10 +363,9 @@ local function loadAerospaceSpaces(zones)
 end
 
 -- ─── Rift ───────────────────────────────────────────────────────────────────
--- Same look and behaviour as the yabai spaces above, driven by rift's events
--- (rift/config.toml run_on_start turns them into sketchybar triggers).
--- Rift keeps a fixed set of workspaces; like yabai/destroy_empty_spaces.sh,
--- 1-3 always show and the rest only while they hold windows or are active.
+-- Driven by rift's events (rift/config.toml run_on_start turns them into
+-- sketchybar triggers). Workspaces 1-3 always show; the rest only while they
+-- hold windows or are active.
 
 local RIFT_KEEP = 3
 
@@ -470,7 +468,7 @@ local function loadRiftSpaces(zones)
 
 		item:subscribe("mouse.clicked", function(env)
 			if env.BUTTON == "right" then
-				-- like yabai's right click: "destroy" (its windows move one workspace back)
+				-- close the workspace: its windows move one workspace back
 				sbar.exec(os.getenv("HOME") .. "/.dotfiles/rift/scripts/destroy_workspace.sh " .. (i - 1))
 			else
 				sbar.exec(execs.rift .. " execute workspace switch " .. (i - 1))
@@ -492,19 +490,18 @@ local function loadRiftSpaces(zones)
 		elseif env.SENDER == "mouse.exited" then
 			item:set({ icon = { string = mod.properties.separator.icon.string } })
 		else
-			-- rift workspaces are fixed: "create" jumps to the next unused one
+			-- new workspace: jumps to the next unused one
 			sbar.exec(os.getenv("HOME") .. "/.dotfiles/rift/scripts/new_workspace.sh")
 		end
 	end)
 
 	mod.items["front_app"] = sbar.add("item", mod.properties.front_app)
 	mod.items["front_app"]:subscribe("mouse.clicked", function(_)
-		-- yabai opens expose here; rift's equivalent is its Overview
+		-- rift's Overview (niri-style)
 		sbar.exec(execs.rift .. " execute mission-control show-all")
 	end)
 
 	require("helpers.front_app").attach(mod.items["front_app"])
-
 
 	riftRefresh()
 end

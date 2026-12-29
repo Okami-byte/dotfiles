@@ -96,7 +96,7 @@ case "$1" in
     sketchybar --reload
     ;;
   *)
-    echo "usage: $(basename "$0") rift|yabai|current" >&2
+    echo "usage: $(basename "$0") rift|yabai|current|rift-service <cmd>" >&2
     exit 1
     ;;
 esac

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Window picker: fuzzy-find any window in a small centered panel.
 # Works with yabai or rift, whichever scripts/wm.sh says is active.
-# skhd: alt - f (press again to close)
+# Key: alt - f (press again to close)
 #       opens in WezTerm with WINDOW_PICKER_TERM=wezterm, otherwise in kitty
 #   enter   jump to the window (switches space if needed)
 #   ctrl-p  pull the window to the current space, then focus it

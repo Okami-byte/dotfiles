@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
-# Rift version of `yabai -m space --destroy` (key: cmd + alt - w, and right-click
-# on a workspace in SketchyBar). Usage: destroy_workspace.sh [workspace, 0-based]
-#
-# Rift keeps a fixed set of workspaces, so nothing is deleted. Like yabai, the
-# windows move to the workspace before it (the next one when it's the first) and
-# you land there if you were on it. The emptied workspace drops out of the bar
-# (past the first three), which is what a destroyed space looks like.
+# Close a workspace (cmd + alt - w, and right-click in SketchyBar).
+# Usage: destroy_workspace.sh [workspace, 0-based; default the active one]
+# Its windows move to the workspace before it (the next one if it's the first),
+# and you follow them if you were on it. Once empty it drops out of the bar.
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 workspaces=$(rift-cli query workspaces)
