@@ -114,13 +114,14 @@ if [[ -d "$DOTFILES_DIR/.git" ]]; then
   fi
   # Submodules (e.g. sketchybar/, its own repo): set up only the ones not checked
   # out yet, so a submodule you're working in isn't reset to the pinned commit.
-  while read -r path; do
-    if git -C "$DOTFILES_DIR" submodule update --init --recursive --quiet -- "$path"; then
-      ok "Submodule $path ready"
+  while read -r _ sub; do
+    [[ -e "$DOTFILES_DIR/$sub/.git" ]] && continue
+    if git -C "$DOTFILES_DIR" submodule update --init --recursive --quiet -- "$sub"; then
+      ok "Submodule $sub ready"
     else
-      warn "Could not set up submodule $path. Run: git -C $DOTFILES_DIR submodule update --init -- $path"
+      warn "Could not set up submodule $sub. Run: git -C $DOTFILES_DIR submodule update --init -- $sub"
     fi
-  done < <(git -C "$DOTFILES_DIR" submodule status | awk '/^-/ {print $2}')
+  done < <(git -C "$DOTFILES_DIR" config -f .gitmodules --get-regexp '\.path$')
 else
   info "Cloning into $DOTFILES_DIR"
   git clone --recurse-submodules "$DOTFILES_REPO" "$DOTFILES_DIR" || die "Could not clone $DOTFILES_REPO."
