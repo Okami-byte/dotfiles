@@ -1,0 +1,103 @@
+# rift keymap, loaded by skhdrc while rift is the window manager.
+# Same keys as yabai.skhdrc, mapped to rift-cli (workspaces are 0-based in rift-cli,
+# so alt - 1 is workspace 0). Shared keys (popups, terminal, reload) live in skhdrc.
+# SketchyBar follows rift's own events (rift/config.toml run_on_start), so most keys
+# don't need a `sketchybar --trigger`; layout switches send one so the state flash
+# shows straight away.
+#
+# Not here:
+#   shift + alt - space  float toggle, bound natively in rift/config.toml [keys]
+#                        (rift-cli can't center/size the window as it floats)
+#   alt - w window mode  left out on purpose
+#   cmd + alt - w        destroy space: rift workspaces are fixed; an empty one
+#                        drops out of the bar as soon as you leave it
+#   shift + alt - x / y  mirror: rift has no mirror command
+
+# change layout of desktop
+lctrl + alt - b : rift-cli execute workspace set-layout bsp; sketchybar --trigger rift_layout_changed
+lctrl + alt - s : rift-cli execute workspace set-layout stack; sketchybar --trigger rift_layout_changed
+
+# change window focus within space
+alt - j : rift-cli execute window focus down
+alt - k : rift-cli execute window focus up
+alt - h : rift-cli execute window focus left
+alt - l : rift-cli execute window focus right
+
+# create space (jump to the next unused workspace)
+cmd + alt - n : $HOME/.dotfiles/rift/scripts/new_workspace.sh
+
+# move back and forth between recent spaces
+alt - 0x32 : rift-cli execute workspace last # alt + `
+
+# promote window to largest
+shift + alt - return : $HOME/.dotfiles/rift/scripts/swap_largest.sh
+
+# change focus between external displays (top and bottom)
+alt - u : rift-cli execute display focus --direction up
+alt - d : rift-cli execute display focus --direction down
+
+# rotate layout: rift flips the split around the focused window instead of
+# rotating the whole tree, so both directions do the same thing
+alt - r : rift-cli execute layout toggle-orientation
+shift + alt - r : rift-cli execute layout toggle-orientation
+
+## Stacks (shift + ctrl - ...)
+# Stack the active window with the window to the {direction}
+shift + ctrl - h : rift-cli execute layout join-window left
+shift + ctrl - j : rift-cli execute layout join-window down
+shift + ctrl - k : rift-cli execute layout join-window up
+shift + ctrl - l : rift-cli execute layout join-window right
+
+# cycle through stack (wraps at the ends)
+alt - p : $HOME/.dotfiles/rift/scripts/stack_cycle.sh prev
+alt - tab : $HOME/.dotfiles/rift/scripts/stack_cycle.sh next
+
+# picture-in-picture on/off (bottom right); change the size here
+shift + alt - p : $HOME/.dotfiles/rift/scripts/pip.sh 595x341
+
+# maximize a window (fills the space inside the gaps, like yabai's zoom-fullscreen)
+shift + alt - m : rift-cli execute window toggle-fullscreen-within-gaps; sketchybar --trigger rift_layout_changed
+
+# balance out tree of windows (resize to occupy same area)
+shift + alt - e : rift-cli execute layout balance
+
+# Enable / Disable gaps (rift gaps are global, not per space)
+lctrl + alt - g : $HOME/.dotfiles/rift/scripts/toggle_gaps.sh
+
+# resize window: l / k grow it, h / j shrink it, ~5% a press
+alt + shift - h : rift-cli execute window resize-shrink --orientation horizontal
+alt + shift - l : rift-cli execute window resize-grow --orientation horizontal
+alt + shift - k : rift-cli execute window resize-grow --orientation vertical
+alt + shift - j : rift-cli execute window resize-shrink --orientation vertical
+
+# move window and split
+lctrl + alt - j : rift-cli execute layout move-node down
+lctrl + alt - k : rift-cli execute layout move-node up
+lctrl + alt - h : rift-cli execute layout move-node left
+lctrl + alt - l : rift-cli execute layout move-node right
+
+# move window to display top and bottom
+shift + alt - u : rift-cli execute display move-window --direction up; rift-cli execute display focus --direction up
+shift + alt - d : rift-cli execute display move-window --direction down; rift-cli execute display focus --direction down
+
+# focus space #
+alt - 1 : rift-cli execute workspace switch 0
+alt - 2 : rift-cli execute workspace switch 1
+alt - 3 : rift-cli execute workspace switch 2
+alt - 4 : rift-cli execute workspace switch 3
+alt - 5 : rift-cli execute workspace switch 4
+alt - 6 : rift-cli execute workspace switch 5
+alt - 7 : rift-cli execute workspace switch 6
+alt - 8 : rift-cli execute workspace switch 7
+alt - 9 : rift-cli execute workspace switch 8
+
+# move window to space # (stays here, like yabai)
+shift + alt - 1 : rift-cli execute workspace move-window 0
+shift + alt - 2 : rift-cli execute workspace move-window 1
+shift + alt - 3 : rift-cli execute workspace move-window 2
+shift + alt - 4 : rift-cli execute workspace move-window 3
+shift + alt - 5 : rift-cli execute workspace move-window 4
+shift + alt - 6 : rift-cli execute workspace move-window 5
+shift + alt - 7 : rift-cli execute workspace move-window 6
+shift + alt - 8 : rift-cli execute workspace move-window 7
+shift + alt - 9 : rift-cli execute workspace move-window 8

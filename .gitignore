@@ -38,3 +38,6 @@ herdr/plugins/.locks/
 herdr/plugins/github-installations/
 herdr/session-snapshots/
 herdr/plugins/config/*/*.settings.lock
+
+# Active window manager keymap for skhd, a symlink set by scripts/wm.sh
+skhd/wm.skhdrc

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Show or hide a WezTerm popup: toggle_popup.sh <config file> <window title>
 # First run opens it. Later runs hide it, or bring it to the current space.
-export PATH="/opt/homebrew/bin:$PATH"
+# Works with yabai or rift (scripts/wm.sh current).
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 config="$HOME/.dotfiles/wezterm/$1"
 title="$2"
@@ -9,6 +10,38 @@ title="$2"
 set_visible() {
   osascript -e "tell application \"System Events\" to set visible of (first process whose unix id is $pid) to $1"
 }
+
+if [[ "$("$HOME/.dotfiles/scripts/wm.sh" current)" == rift ]]; then
+  find_window() {
+    rift-cli query workspaces | jq -c --arg t "$title" '
+      first(.[] | .index as $ws | .windows[] | select(.app_name == "WezTerm" and .title == $t) | . + {ws: $ws})'
+  }
+  window=$(find_window)
+  # rift doesn't list hidden apps' windows: find the popup's own WezTerm by its
+  # config file, unhide it, then look again (instead of opening a second one)
+  if [[ -z "$window" ]] && pid=$(pgrep -f -- "--config-file $config" | head -1) && [[ -n "$pid" ]]; then
+    set_visible true
+    sleep 0.2
+    window=$(find_window)
+  fi
+  if [[ -z "$window" ]]; then
+    open -n -a WezTerm --args --config-file "$config" start --always-new-process
+    exit
+  fi
+  read -r id pid ws focused < <(jq -r '[(.id | tojson), .id.pid, .ws, .is_focused] | @tsv' <<<"$window")
+  if [[ "$focused" == "true" ]]; then
+    set_visible false
+    exit
+  fi
+  here=$(rift-cli query workspaces | jq '.[] | select(.is_active) | .index')
+  if [[ "$ws" != "$here" ]]; then
+    rift-cli execute window focus --window-id "$id"
+    rift-cli execute workspace move-window "$here"
+    rift-cli execute workspace switch "$here"
+  fi
+  rift-cli execute window focus --window-id "$id"
+  exit
+fi
 
 window=$(yabai -m query --windows | jq -c --arg t "$title" 'first(.[] | select(.app == "WezTerm" and .title == $t))')
 

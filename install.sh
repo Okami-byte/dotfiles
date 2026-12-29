@@ -173,6 +173,13 @@ for f in .zshrc .zprofile .bashrc .gitconfig; do
   link_home "$f"
 done
 
+# skhd loads its window manager keys from skhd/wm.skhdrc (untracked). Start on
+# yabai; switch any time with scripts/wm.sh rift|yabai.
+if [[ ! -e "$DOTFILES_DIR/skhd/wm.skhdrc" ]]; then
+  ln -sfn yabai.skhdrc "$DOTFILES_DIR/skhd/wm.skhdrc"
+  ok "skhd keymap: yabai (switch with scripts/wm.sh rift)"
+fi
+
 # ── Login shell ──────────────────────────────────────────────────────────
 
 header "Login shell"
@@ -347,7 +354,7 @@ fi
 cat <<EOF
   Still to do by hand (macOS requires it):
     1. System Settings -> Privacy & Security
-         Accessibility:    yabai, skhd, kitty
+         Accessibility:    yabai, skhd, kitty (and Rift, if you switch to it)
          Input Monitoring: skhd, Karabiner-Elements
     2. Open Karabiner-Elements and approve its driver extension.
     3. For yabai's scripting addition, partly disable SIP from Recovery:

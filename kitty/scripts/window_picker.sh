@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Window picker: fuzzy-find any yabai window in a small centered panel.
+# Window picker: fuzzy-find any window in a small centered panel.
+# Works with yabai or rift, whichever scripts/wm.sh says is active.
 # skhd: alt - f (press again to close)
 #       opens in WezTerm with WINDOW_PICKER_TERM=wezterm, otherwise in kitty
 #   enter   jump to the window (switches space if needed)
@@ -18,17 +19,31 @@ LOG=/dev/null
 
 log() { echo "$(date '+%H:%M:%S') [$1] ${*:2}" >>"$LOG"; }
 
+WM=$("$HOME/.dotfiles/scripts/wm.sh" current)
+
+# rift-cli numbers workspaces from 0; show them from 1 like the bar and alt - N
+rift_here() { rift-cli query workspaces | jq '.[] | select(.is_active) | .index'; }
+
 if [[ "$1" == "--run" ]]; then
   # ── Inside the panel: show the list, save the choice, exit ──────────
   echo $$ >"$PIDFILE"
   trap 'rm -f "$PIDFILE"' EXIT
   log run "picker started (pid $$)"
 
-  list=$(yabai -m query --windows 2>>"$LOG" | jq -r --argjson self "$PPID" '
-    .[] | select(.pid != $self) | select(.subrole == "AXStandardWindow" and (."is-minimized" | not))
-    | [.id, .space, .app, .title] | @tsv' \
-    | sort -t$'\t' -k2,2n \
-    | awk -F'\t' '{ printf "%s\t%s\t[%s]  %-16.16s  %s\n", $1, $2, $2, $3, $4 }')
+  # id <tab> space <tab> label shown in fzf
+  if [[ "$WM" == rift ]]; then
+    list=$(rift-cli query workspaces 2>>"$LOG" | jq -r --argjson self "$PPID" '
+      .[] | .index as $ws | .windows[] | select(.id.pid != $self)
+      | [(.id | tojson), $ws, ($ws + 1), (.app_name // .bundle_id // "?"), .title] | @tsv' \
+      | sort -t$'\t' -k2,2n \
+      | awk -F'\t' '{ printf "%s\t%s\t[%s]  %-16.16s  %s\n", $1, $2, $3, $4, $5 }')
+  else
+    list=$(yabai -m query --windows 2>>"$LOG" | jq -r --argjson self "$PPID" '
+      .[] | select(.pid != $self) | select(.subrole == "AXStandardWindow" and (."is-minimized" | not))
+      | [.id, .space, .app, .title] | @tsv' \
+      | sort -t$'\t' -k2,2n \
+      | awk -F'\t' '{ printf "%s\t%s\t[%s]  %-16.16s  %s\n", $1, $2, $2, $3, $4 }')
+  fi
   log run "$(wc -l <<<"$list" | tr -d ' ') windows listed"
 
   # Rosé Pine in dark mode, Rosé Pine Dawn in light mode
@@ -72,7 +87,11 @@ if [[ -f "$PIDFILE" ]] && pid=$(cat "$PIDFILE") && kill -0 "$pid" 2>/dev/null; t
 fi
 
 rm -f "$RESULT"
-here=$(yabai -m query --spaces --space | jq '.index')
+if [[ "$WM" == rift ]]; then
+  here=$(rift_here)
+else
+  here=$(yabai -m query --spaces --space | jq '.index')
+fi
 log launch "opening panel on space $here"
 
 # Runs in the foreground: this waits until the panel closes
@@ -95,6 +114,26 @@ log launch "panel closed (exit $?)"
 [[ -f "$RESULT" ]] || exit 0
 IFS=$'\t' read -r id space key <"$RESULT"
 rm -f "$RESULT"
+
+if [[ "$WM" == rift ]]; then
+  sleep 0.2 # let the panel go and macOS settle focus
+  # Focusing a window also switches to its workspace
+  rift-cli execute window focus --window-id "$id" 2>>"$LOG"
+  if [[ "$key" == "ctrl-p" && "$space" != "$here" ]]; then
+    log launch "pulling window $id to workspace $here"
+    rift-cli execute workspace move-window "$here" 2>>"$LOG"
+    rift-cli execute workspace switch "$here" 2>>"$LOG"
+    rift-cli execute window focus --window-id "$id" 2>>"$LOG"
+  fi
+  if [[ "$key" == "ctrl-p" ]]; then
+    # A floating window won't tile; switch it back to tiled so it joins the layout
+    floating=$(rift-cli query workspaces | jq -r --argjson id "$id" '.[].windows[] | select(.id == $id) | .is_floating')
+    log launch "pulled window floating: $floating"
+    [[ "$floating" == "true" ]] && rift-cli execute window toggle-float 2>>"$LOG"
+  fi
+  log launch "now on workspace $(rift_here)"
+  exit 0
+fi
 
 if [[ "$key" == "ctrl-p" ]]; then
   log launch "pulling window $id to space $here"
