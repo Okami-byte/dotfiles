@@ -89,11 +89,17 @@ show_empty_workspaces = false
 [settings.ui.menu_bar]
 enabled = true
 
+# Tab strip above a stack, one tab per window
 [settings.ui.stack_line]
-enabled = false
+enabled = true
+horiz_placement = "top"
+thickness = 28.0
 
+# Four-finger swipe left/right switches workspaces (three fingers are for dragging)
 [settings.gestures]
-enabled = false
+enabled = true
+fingers = 4
+skip_empty = true
 
 [settings.drag_drop]
 enabled = true
@@ -200,7 +206,7 @@ app_rules = [
 # rotate
 "Alt + R" = "toggle_orientation"
 "Shift + Alt + R" = "toggle_orientation"
-# picture-in-picture (rift-pip), bottom right; press again to close
+# picture-in-picture (rift-pip, patched to 595x341), bottom right; press again to close
 "Shift + Alt + P" = { exec = ["sh", "-c", "pkill -x rift-pip || $HOME/.cargo/bin/rift-pip --bottom_right >/dev/null 2>&1 &"] }
 
 # resize

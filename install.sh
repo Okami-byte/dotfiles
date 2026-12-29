@@ -222,14 +222,22 @@ else
 fi
 
 # rift-pip: picture-in-picture plugin for rift (shift + alt - p in rift/config.toml).
-# Built from source, pinned to the reviewed commit. Rift needs Screen Recording access.
+# Built from source, pinned to the reviewed commit, with rift/rift-pip-size.patch
+# (595x341 instead of 480x480). Rift needs Screen Recording access.
 if [[ -x "$HOME/.cargo/bin/rift-pip" ]]; then
   ok "rift-pip already installed"
-elif command -v cargo &>/dev/null &&
-  cargo install --quiet --git https://github.com/acsandmann/rift-pip --rev 1e50ee7 --locked &>/dev/null; then
-  ok "rift-pip"
 else
-  warn "rift-pip failed. Run: cargo install --git https://github.com/acsandmann/rift-pip --rev 1e50ee7 --locked"
+  RIFTPIP_TMP="$(mktemp -d)"
+  if command -v cargo &>/dev/null &&
+    git clone --quiet https://github.com/acsandmann/rift-pip "$RIFTPIP_TMP" &&
+    git -C "$RIFTPIP_TMP" checkout --quiet 1e50ee7 &&
+    git -C "$RIFTPIP_TMP" apply "$DOTFILES_DIR/rift/rift-pip-size.patch" &&
+    cargo install --quiet --path "$RIFTPIP_TMP" --locked &>/dev/null; then
+    ok "rift-pip"
+  else
+    warn "rift-pip failed. Clone acsandmann/rift-pip at 1e50ee7, apply rift/rift-pip-size.patch, then cargo install --path ."
+  fi
+  rm -rf "$RIFTPIP_TMP"
 fi
 
 # ── Sketchybar ───────────────────────────────────────────────────────────
