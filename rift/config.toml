@@ -1,16 +1,14 @@
 # rift config: mirrors yabai/yabairc + skhd/skhdrc as closely as rift allows.
-# Linked to ~/.config/rift/config.toml by stow. Hot reloads on save.
 # Full reference: /opt/homebrew/opt/rift/share/rift/rift.default.toml
 #
-# Keys are in [keys] at the bottom: rift handles them itself, no skhd needed.
 # Switch window managers with ~/.dotfiles/scripts/wm.sh rift|yabai
 
 [settings]
 # Animations on (yabai had window_animation_duration 0.0). macOS Reduce Motion is on
 # on this Mac, so respect_reduce_motion is off or rift would skip them anyway.
-animate = true
-animation_duration = 0.18
-animation_easing = "linear"
+animate = false
+animation_duration = 0.19
+animation_easing = "spring"
 respect_reduce_motion = false
 
 # Manage every Space, like yabai (rift defaults to opt-in per Space with Alt-Z)
@@ -24,19 +22,19 @@ auto_download_updates = false
 auto_install_updates = false
 auto_restart_after_updates = false
 
-# yabai: mouse_follows_focus on, focus_follows_mouse off
 focus_follows_mouse = false
 mouse_follows_focus = true
-mouse_hides_on_focus = false
+mouse_hides_on_focus = true
 
 auto_switch_workspace_on_activation = true
 # Launchers shouldn't drag you to another workspace when they open
-auto_focus_blacklist = ["com.raycast.macos", "com.apple.Spotlight"]
+#"com.raycast.macos", "com.apple.Spotlight"
+auto_focus_blacklist = []
 
-# SketchyBar events (yabairc: window_focused / window_title_changed signals).
-# Each event becomes a sketchybar --trigger; the bar's rift backend listens for them.
+# SketchyBar events
+# Each event becomes a sketchybar --trigger; the bar's rift backend listens for them
 # Last line reloads the bar whenever rift (re)starts, so the bar always loads
-# its rift backend after rift is answering queries (fixes the login race).
+# its rift backend after rift is answering queries (fixes the login race)
 run_on_start = [
   "rift-cli subscribe cli --event workspace_changed --command sh --args -c --args 'sketchybar --trigger rift_workspace_changed RIFT_WORKSPACE_INDEX=\"$RIFT_WORKSPACE_INDEX\" RIFT_WORKSPACE_NAME=\"$RIFT_WORKSPACE_NAME\"'",
   "rift-cli subscribe cli --event windows_changed --command sh --args -c --args 'sketchybar --trigger rift_windows_changed'",
@@ -50,9 +48,7 @@ run_on_start = [
 hot_reload = true
 
 [settings.layout]
-# yabai: layout bsp
 mode = "bsp"
-# yabai: window_placement second_child
 window_insertion_point = "next_to_selection"
 exit_fullscreen_on_move_focus = false
 
@@ -60,18 +56,13 @@ exit_fullscreen_on_move_focus = false
 equalize_nodes = true
 
 [settings.layout.bsp]
-# yabai splits by depth (split_type auto off), so alternate rather than follow aspect
 split_by_aspect_ratio = false
 
 [settings.layout.stack]
-# Newspaper look: each window in a stack peeks out 40pt from behind the next.
-# Stacks fan out left to right, so alt - h / l walk through them (rift's own
-# directional focus; it stops at the ends instead of wrapping).
 stack_offset = 40.0
 default_orientation = "horizontal"
 prevent_focus_escape = false
 
-# yabai: top/bottom/left/right_padding 8, window_gap 8, external_bar all:40:0.
 # The menu bar auto-hides, so the top edge is 40 (sketchybar) + 8 (padding).
 [settings.layout.gaps.outer]
 top = 48
@@ -85,16 +76,14 @@ vertical = 8
 
 # The laptop screen: rift's usable area there already starts 38pt down (the notch
 # strip), while SketchyBar still sits at the very top. A top gap of 10 puts windows
-# at the same height (y = 48) as on the external monitor. "builtin" means the Mac's
-# own screen, whichever Mac this is.
+# at the same height (y = 48) as on the external monitor. "builtin" means the Mac's screen
 [settings.layout.gaps.per_display.builtin.outer]
 top = 10
 left = 8
 bottom = 8
 right = 8
 
-# Rift's own Overview (niri-style). Takes the place of yabai's expose, which the
-# sketchybar front-app pill opens when clicked. No hotkey for it, same as yabai.
+# Rift's own Overview (niri-style)
 [settings.ui.mission_control]
 enabled = true
 activate_on_hotkey_release = false
@@ -105,14 +94,12 @@ show_empty_workspaces = false
 [settings.ui.menu_bar]
 enabled = false
 
-# yabai stacks have no tab strip; keep it that way
 [settings.ui.stack_line]
 enabled = false
 
 [settings.gestures]
 enabled = false
 
-# yabai: mouse_modifier fn, mouse_action1 move, mouse_action2 resize, mouse_drop_action swap
 [settings.drag_drop]
 enabled = true
 modifier = "fn"
@@ -125,12 +112,9 @@ preview = true
 [virtual_workspaces]
 mode = "per_display"
 enabled = true
-# alt-1..9 reach nine workspaces. SketchyBar shows 1-3 always and 4-9 only while
-# they hold windows or are active: the same view yabai/destroy_empty_spaces.sh gives.
-default_workspace_count = 9
+default_workspace_count = 3
 auto_assign_windows = true
-# yabai signal: focus a window when landing on a space
-preserve_focus_per_workspace = true
+preserve_focus_per_workspace = true # focus a window when landing on a space
 restore_windows_to_active_workspace = false
 workspace_auto_back_and_forth = false
 switch_back_when_empty = false
@@ -139,7 +123,6 @@ reapply_app_rules_on_title_change = false
 workspace_rules = []
 workspace_names = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
 
-# yabai: rule --add ... manage=off. Those windows float but stay on their space,
 # which in rift is floating = true (manage = false would show them on every workspace).
 # app_name is a substring match.
 app_rules = [
@@ -179,15 +162,8 @@ app_rules = [
 [modifier_combinations]
 
 [keys]
-# The whole keymap lives here while rift runs (skhd only runs for yabai; see
-# scripts/wm.sh). Same keys as skhd/skhdrc. Left/right-specific modifiers work:
-# CtrlLeft is skhd's lctrl, MetaRight is rcmd; plain Ctrl/Meta match either side.
-# Workspaces and displays are 0-based here, so Alt + 1 is workspace 0.
-# exec runs a program without a shell, so commands that need $HOME go through sh -c.
-#
-# Not here: alt - w window mode (left out on purpose); shift + ctrl - hjkl
-# join into a stack (use the stack layout instead); shift + alt - x / y mirror
-# (rift has no mirror).
+# The whole keymap lives here while rift runs
+# # Workspaces and displays are 0-based here, so Alt + 1 is workspace 0.
 
 # ── Popups and apps ───────────────────────────────────────────────────
 "Alt + N" = { exec = ["sh", "-c", "$HOME/.dotfiles/wezterm/toggle_popup.sh floating_notes.lua FLOATING_NOTES"] }
@@ -199,7 +175,7 @@ app_rules = [
 # ── Layout of the workspace ───────────────────────────────────────────
 "CtrlLeft + Alt + B" = { set_workspace_layout = { mode = "bsp" } }
 "CtrlLeft + Alt + S" = { set_workspace_layout = { mode = "stack" } }
-# Overview: zoomed-out view of every workspace (niri-style); esc closes
+# Overview: zoomed-out view of every workspace (niri-style)
 "Alt + O" = "show_mission_control_all"
 
 # ── Focus ─────────────────────────────────────────────────────────────
@@ -219,14 +195,12 @@ app_rules = [
 "CtrlLeft + Alt + J" = { move_node = "down" }
 "CtrlLeft + Alt + K" = { move_node = "up" }
 "CtrlLeft + Alt + L" = { move_node = "right" }
-# promote to the largest window
-"Shift + Alt + Enter" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/swap_largest.sh"] }
 # to the display above / below, and follow it
 "Shift + Alt + U" = [{ move_window_to_display = { selector = "up" } }, { focus_display = "up" }]
 "Shift + Alt + D" = [{ move_window_to_display = { selector = "down" } }, { focus_display = "down" }]
 
 # ── Window state ──────────────────────────────────────────────────────
-# float: centered, half the screen (yabai's --grid 4:4:1:1:2:2)
+# float: centered, half the screen
 "Shift + Alt + Space" = { toggle_window_floating = { center = true, size = { w = 1272, h = 692 } } }
 # maximize inside the gaps
 "Shift + Alt + M" = "toggle_fullscreen_within_gaps"
@@ -239,8 +213,6 @@ app_rules = [
 # to close it (or hover its top-left corner for the close button; click it to jump
 # to the real window). Needs Screen Recording permission for Rift.
 "Shift + Alt + P" = { exec = ["sh", "-c", "pkill -x rift-pip || $HOME/.cargo/bin/rift-pip --bottom_right >/dev/null 2>&1 &"] }
-# gaps on/off (global in rift)
-"CtrlLeft + Alt + G" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/toggle_gaps.sh"] }
 
 # resize: l / k grow, h / j shrink, ~5% a press
 "Shift + Alt + H" = { resize_window_shrink = "horizontal" }
@@ -250,7 +222,6 @@ app_rules = [
 
 # ── Stacks ────────────────────────────────────────────────────────────
 # Stack a whole workspace with lctrl + alt - s (back to tiling: lctrl + alt - b),
-# then walk it with alt - h / l. yabai's shift + ctrl - hjkl join keys aren't here.
 
 # ── Workspaces ────────────────────────────────────────────────────────
 # create: jump to the next unused workspace (also the "+" in SketchyBar)
@@ -268,7 +239,7 @@ app_rules = [
 "Alt + 8" = { switch_to_workspace = 7 }
 "Alt + 9" = { switch_to_workspace = 8 }
 
-# send the window to a workspace (you stay here, like yabai)
+# send the window to a workspace
 "Shift + Alt + 1" = { move_window_to_workspace = 0 }
 "Shift + Alt + 2" = { move_window_to_workspace = 1 }
 "Shift + Alt + 3" = { move_window_to_workspace = 2 }
