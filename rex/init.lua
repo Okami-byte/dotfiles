@@ -222,7 +222,9 @@ rex.bind(leader .. ">shift+o", "sesh_url")
 rex.bind(leader .. ">shift+l", "sesh_last")
 
 -- ── Where am I ────────────────────────────────────────────────────────
--- Flash the session name in a tiny box in the top-right corner for a moment.
+-- Flash the session name in a tiny box in the bottom-left corner for a moment.
+-- Every pane has a header, so the name goes there (as the terminal title) and
+-- the body stays empty.
 
 -- Find the rect [x, y, w, h] of block `id` in a layout tree.
 local function block_rect(node, id)
@@ -265,15 +267,16 @@ rex.action({
 			end
 		end
 
-		-- The floating frame takes about 3 rows and 2 columns around the text.
-		local w = math.min((#label + 4) / cols, 0.5)
+		-- The header holds a ~3-column icon; the frame takes about 3 rows.
+		local w = math.min((#label + 7) / cols, 0.5)
 		local h = math.min(4 / rows, 0.2)
 		local ok, err = rex.session.new_layer({
-			bounds = { 1 - w - 0.005, 0.005, w, h },
+			bounds = { 0.005, 1 - h - 0.005, w, h },
 			focus = false,
 			layout = rex.layout.block({
 				flavor = "com.superlogical.terminal.shell",
-				options = { command = { "sh", "-c", 'printf "\\033[?25l%s" "$1"; sleep 1', "sh", label } },
+				label = label,
+				options = { command = { "sh", "-c", 'printf "\\033]0;%s\\007\\033[?25l" "$1"; sleep 1', "sh", label } },
 			}),
 		})
 		if ok == nil then
