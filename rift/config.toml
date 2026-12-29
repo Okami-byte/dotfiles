@@ -1,23 +1,17 @@
-# rift config: mirrors yabai/yabairc + skhd/skhdrc as closely as rift allows.
-# Full reference: /opt/homebrew/opt/rift/share/rift/rift.default.toml
-#
-# Switch window managers with ~/.dotfiles/scripts/wm.sh rift|yabai
+# rift config. Hot reloads on save.
+# Reference: /opt/homebrew/opt/rift/share/rift/rift.default.toml
 
 [settings]
-# Animations on (yabai had window_animation_duration 0.0). macOS Reduce Motion is on
-# on this Mac, so respect_reduce_motion is off or rift would skip them anyway.
+# Reduce Motion is on in macOS, so rift must ignore it for animations to run
 animate = false
 animation_duration = 0.19
 animation_easing = "spring"
 respect_reduce_motion = false
 
-# Manage every Space, like yabai (rift defaults to opt-in per Space with Alt-Z)
 default_disable = false
-# Keep workspaces and layouts across rift restarts (lctrl + alt - r restarts it);
-# yabai never loses them because windows live on macOS Spaces.
 persist_state_between_restarts = true
 
-# Updates come through brew (brew upgrade); rift doesn't update itself
+# Updates come through brew
 auto_download_updates = false
 auto_install_updates = false
 auto_restart_after_updates = false
@@ -27,14 +21,10 @@ mouse_follows_focus = true
 mouse_hides_on_focus = true
 
 auto_switch_workspace_on_activation = true
-# Launchers shouldn't drag you to another workspace when they open
-#"com.raycast.macos", "com.apple.Spotlight"
+# e.g. "com.raycast.macos" to stop a launcher switching workspaces
 auto_focus_blacklist = []
 
-# SketchyBar events
-# Each event becomes a sketchybar --trigger; the bar's rift backend listens for them
-# Last line reloads the bar whenever rift (re)starts, so the bar always loads
-# its rift backend after rift is answering queries (fixes the login race)
+# SketchyBar triggers; the last line reloads the bar once rift is up
 run_on_start = [
   "rift-cli subscribe cli --event workspace_changed --command sh --args -c --args 'sketchybar --trigger rift_workspace_changed RIFT_WORKSPACE_INDEX=\"$RIFT_WORKSPACE_INDEX\" RIFT_WORKSPACE_NAME=\"$RIFT_WORKSPACE_NAME\"'",
   "rift-cli subscribe cli --event windows_changed --command sh --args -c --args 'sketchybar --trigger rift_windows_changed'",
@@ -49,7 +39,6 @@ hot_reload = true
 
 [settings.layout]
 mode = "bsp"
-window_insertion_point = "next_to_selection"
 exit_fullscreen_on_move_focus = false
 
 [settings.layout.traditional]
@@ -63,7 +52,7 @@ stack_offset = 40.0
 default_orientation = "horizontal"
 prevent_focus_escape = false
 
-# The menu bar auto-hides, so the top edge is 40 (sketchybar) + 8 (padding).
+# top = 40 (SketchyBar) + 8
 [settings.layout.gaps.outer]
 top = 48
 left = 8
@@ -74,25 +63,25 @@ right = 8
 horizontal = 8
 vertical = 8
 
-# The laptop screen: rift's usable area there already starts 38pt down (the notch
-# strip), while SketchyBar still sits at the very top. A top gap of 10 puts windows
-# at the same height (y = 48) as on the external monitor. "builtin" means the Mac's screen
+# Laptop screen: its usable area already starts below the notch, so 10 lines
+# windows up at the same height as on the external monitor
 [settings.layout.gaps.per_display.builtin.outer]
 top = 10
 left = 8
 bottom = 8
 right = 8
 
-# Rift's own Overview (niri-style)
+# Overview
 [settings.ui.mission_control]
 enabled = true
+fade_enabled = true
+fade_duration_ms = 180.0
 activate_on_hotkey_release = false
 prevent_wrapping = false
 show_empty_workspaces = false
 
-# SketchyBar draws the workspaces
 [settings.ui.menu_bar]
-enabled = false
+enabled = true
 
 [settings.ui.stack_line]
 enabled = false
@@ -112,9 +101,9 @@ preview = true
 [virtual_workspaces]
 mode = "per_display"
 enabled = true
-default_workspace_count = 3
+default_workspace_count = 9
 auto_assign_windows = true
-preserve_focus_per_workspace = true # focus a window when landing on a space
+preserve_focus_per_workspace = true
 restore_windows_to_active_workspace = false
 workspace_auto_back_and_forth = false
 switch_back_when_empty = false
@@ -123,8 +112,8 @@ reapply_app_rules_on_title_change = false
 workspace_rules = []
 workspace_names = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
 
-# which in rift is floating = true (manage = false would show them on every workspace).
-# app_name is a substring match.
+# app_name is a substring match. Use floating, not manage = false, which would
+# show the window on every workspace.
 app_rules = [
   { app_name = "Reminders", floating = true },
   { app_name = "Pictogram", floating = true },
@@ -153,17 +142,14 @@ app_rules = [
   { app_name = "mpv", floating = true },
   { app_id = "com.apple.finder", title_regex = "(Co(py|nnect)|Move|Info|Pref)", floating = true },
   { app_name = "System Information", title_substring = "About This Mac", floating = true },
-  # WezTerm popups (wezterm/toggle_popup.sh). They're borderless, so rift ignores them
-  # by default: manage = true makes rift track them (to focus and move them between
-  # workspaces), floating = true keeps them out of the tiling.
+  # Borderless popup: manage = true so rift can focus and move it
   { app_name = "WezTerm", title_substring = "FLOATING_NOTES", manage = true, floating = true },
 ]
 
 [modifier_combinations]
 
 [keys]
-# The whole keymap lives here while rift runs
-# # Workspaces and displays are 0-based here, so Alt + 1 is workspace 0.
+# Workspaces are 0-based: Alt + 1 is workspace 0
 
 # ── Popups and apps ───────────────────────────────────────────────────
 "Alt + N" = { exec = ["sh", "-c", "$HOME/.dotfiles/wezterm/toggle_popup.sh floating_notes.lua FLOATING_NOTES"] }
@@ -175,7 +161,7 @@ app_rules = [
 # ── Layout of the workspace ───────────────────────────────────────────
 "CtrlLeft + Alt + B" = { set_workspace_layout = { mode = "bsp" } }
 "CtrlLeft + Alt + S" = { set_workspace_layout = { mode = "stack" } }
-# Overview: zoomed-out view of every workspace (niri-style)
+# Overview of every workspace
 "Alt + O" = "show_mission_control_all"
 
 # ── Focus ─────────────────────────────────────────────────────────────
@@ -183,7 +169,7 @@ app_rules = [
 "Alt + J" = { move_focus = "down" }
 "Alt + K" = { move_focus = "up" }
 "Alt + L" = { move_focus = "right" }
-# back and forth between recent workspaces (alt + `)
+# last workspace
 "Alt + Backquote" = "switch_to_last_workspace"
 # displays above and below
 "Alt + U" = { focus_display = "up" }
@@ -205,28 +191,22 @@ app_rules = [
 # maximize inside the gaps
 "Shift + Alt + M" = "toggle_fullscreen_within_gaps"
 "Shift + Alt + E" = "balance"
-# rotate: rift flips the split around the focused window
+# rotate
 "Alt + R" = "toggle_orientation"
 "Shift + Alt + R" = "toggle_orientation"
-# picture-in-picture (rift-pip plugin): mirrors the focused window into a small
-# floating window in the bottom right that stays on every workspace. Press again
-# to close it (or hover its top-left corner for the close button; click it to jump
-# to the real window). Needs Screen Recording permission for Rift.
+# picture-in-picture (rift-pip), bottom right; press again to close
 "Shift + Alt + P" = { exec = ["sh", "-c", "pkill -x rift-pip || $HOME/.cargo/bin/rift-pip --bottom_right >/dev/null 2>&1 &"] }
 
-# resize: l / k grow, h / j shrink, ~5% a press
+# resize
 "Shift + Alt + H" = { resize_window_shrink = "horizontal" }
 "Shift + Alt + L" = { resize_window_grow = "horizontal" }
 "Shift + Alt + K" = { resize_window_grow = "vertical" }
 "Shift + Alt + J" = { resize_window_shrink = "vertical" }
 
-# ── Stacks ────────────────────────────────────────────────────────────
-# Stack a whole workspace with lctrl + alt - s (back to tiling: lctrl + alt - b),
-
 # ── Workspaces ────────────────────────────────────────────────────────
-# create: jump to the next unused workspace (also the "+" in SketchyBar)
+# new workspace (also the "+" in SketchyBar)
 "Meta + Alt + N" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/new_workspace.sh"] }
-# destroy: move its windows to the workspace before it (also right-click in SketchyBar)
+# close workspace, windows move to the previous one (also right-click in SketchyBar)
 "Meta + Alt + W" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/destroy_workspace.sh"] }
 
 "Alt + 1" = { switch_to_workspace = 0 }
