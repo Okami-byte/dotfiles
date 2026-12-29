@@ -173,13 +173,6 @@ for f in .zshrc .zprofile .bashrc .gitconfig; do
   link_home "$f"
 done
 
-# skhd loads its window manager keys from skhd/wm.skhdrc (untracked). Start on
-# yabai; switch any time with scripts/wm.sh rift|yabai.
-if [[ ! -e "$DOTFILES_DIR/skhd/wm.skhdrc" ]]; then
-  ln -sfn yabai.skhdrc "$DOTFILES_DIR/skhd/wm.skhdrc"
-  ok "skhd keymap: yabai (switch with scripts/wm.sh rift)"
-fi
-
 # ── Login shell ──────────────────────────────────────────────────────────
 
 header "Login shell"

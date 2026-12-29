@@ -2,10 +2,8 @@
 # Linked to ~/.config/rift/config.toml by stow. Hot reloads on save.
 # Full reference: /opt/homebrew/opt/rift/share/rift/rift.default.toml
 #
-# Keys live in skhd (skhd/rift.skhdrc), not here. Switch window managers with
-#   ~/.dotfiles/scripts/wm.sh rift|yabai
-# The only binding in [keys] below is the float toggle, because centering and sizing
-# a window as it floats can't be done from rift-cli.
+# Keys are in [keys] at the bottom: rift handles them itself, no skhd needed.
+# Switch window managers with ~/.dotfiles/scripts/wm.sh rift|yabai
 
 [settings]
 # Animations on (yabai had window_animation_duration 0.0). macOS Reduce Motion is on
@@ -169,10 +167,103 @@ app_rules = [
 [modifier_combinations]
 
 [keys]
-# Everything else is in skhd/rift.skhdrc. Defining [keys] at all drops rift's
-# built-in bindings, so nothing here fights skhd.
+# The whole keymap lives here while rift runs (skhd only runs for yabai; see
+# scripts/wm.sh). Same keys as skhd/skhdrc. Left/right-specific modifiers work:
+# CtrlLeft is skhd's lctrl, MetaRight is rcmd; plain Ctrl/Meta match either side.
+# Workspaces and displays are 0-based here, so Alt + 1 is workspace 0.
+# exec runs a program without a shell, so commands that need $HOME go through sh -c.
 #
-# skhd: shift + alt - space : yabai -m window --toggle float --grid 4:4:1:1:2:2
-# (centered, half the screen; 2560x1440 display minus the bar). rift-cli's
-# toggle-float can't center or size, so this one binding stays native.
-"Alt + Shift + Space" = { toggle_window_floating = { center = true, size = { w = 1272, h = 692 } } }
+# Not here: alt - w window mode (left out on purpose), cmd + alt - w destroy space
+# (rift workspaces are fixed; empty ones drop out of the bar), shift + alt - x / y
+# mirror (rift has no mirror).
+
+# ── Popups and apps ───────────────────────────────────────────────────
+"Alt + N" = { exec = ["sh", "-c", "$HOME/.dotfiles/wezterm/toggle_popup.sh floating_notes.lua FLOATING_NOTES"] }
+"Alt + F" = { exec = ["sh", "-c", "$HOME/.dotfiles/kitty/scripts/window_picker.sh"] }
+"MetaRight + Enter" = { exec = ["open", "-n", "-a", "wezterm"] }
+# restart rift, SketchyBar and borders
+"CtrlLeft + Alt + R" = { exec = ["sh", "-c", "$HOME/.dotfiles/scripts/reload_rice.sh"] }
+
+# ── Layout of the workspace ───────────────────────────────────────────
+"CtrlLeft + Alt + B" = { set_workspace_layout = { mode = "bsp" } }
+"CtrlLeft + Alt + S" = { set_workspace_layout = { mode = "stack" } }
+# Overview: zoomed-out view of every workspace (niri-style); esc closes
+"Alt + O" = "show_mission_control_all"
+
+# ── Focus ─────────────────────────────────────────────────────────────
+"Alt + H" = { move_focus = "left" }
+"Alt + J" = { move_focus = "down" }
+"Alt + K" = { move_focus = "up" }
+"Alt + L" = { move_focus = "right" }
+# back and forth between recent workspaces (alt + `)
+"Alt + Backquote" = "switch_to_last_workspace"
+# displays above and below
+"Alt + U" = { focus_display = "up" }
+"Alt + D" = { focus_display = "down" }
+
+# ── Move windows ──────────────────────────────────────────────────────
+# warp: move the window and split
+"CtrlLeft + Alt + H" = { move_node = "left" }
+"CtrlLeft + Alt + J" = { move_node = "down" }
+"CtrlLeft + Alt + K" = { move_node = "up" }
+"CtrlLeft + Alt + L" = { move_node = "right" }
+# promote to the largest window
+"Shift + Alt + Enter" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/swap_largest.sh"] }
+# to the display above / below, and follow it
+"Shift + Alt + U" = [{ move_window_to_display = { selector = "up" } }, { focus_display = "up" }]
+"Shift + Alt + D" = [{ move_window_to_display = { selector = "down" } }, { focus_display = "down" }]
+
+# ── Window state ──────────────────────────────────────────────────────
+# float: centered, half the screen (yabai's --grid 4:4:1:1:2:2)
+"Shift + Alt + Space" = { toggle_window_floating = { center = true, size = { w = 1272, h = 692 } } }
+# maximize inside the gaps (yabai's zoom-fullscreen)
+"Shift + Alt + M" = "toggle_fullscreen_within_gaps"
+"Shift + Alt + E" = "balance"
+# rotate: rift flips the split around the focused window
+"Alt + R" = "toggle_orientation"
+"Shift + Alt + R" = "toggle_orientation"
+# gaps on/off (global in rift)
+"CtrlLeft + Alt + G" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/toggle_gaps.sh"] }
+# picture-in-picture, bottom right; change the size here
+"Shift + Alt + P" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/pip.sh 595x341"] }
+
+# resize: l / k grow, h / j shrink, ~5% a press
+"Shift + Alt + H" = { resize_window_shrink = "horizontal" }
+"Shift + Alt + L" = { resize_window_grow = "horizontal" }
+"Shift + Alt + K" = { resize_window_grow = "vertical" }
+"Shift + Alt + J" = { resize_window_shrink = "vertical" }
+
+# ── Stacks ────────────────────────────────────────────────────────────
+# stack the window with its neighbour in that direction
+"Shift + Ctrl + H" = { join_window = "left" }
+"Shift + Ctrl + J" = { join_window = "down" }
+"Shift + Ctrl + K" = { join_window = "up" }
+"Shift + Ctrl + L" = { join_window = "right" }
+# cycle through the stack (wraps)
+"Alt + P" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/stack_cycle.sh prev"] }
+"Alt + Tab" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/stack_cycle.sh next"] }
+
+# ── Workspaces ────────────────────────────────────────────────────────
+# new workspace (jumps to the next unused one)
+"Meta + Alt + N" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/new_workspace.sh"] }
+
+"Alt + 1" = { switch_to_workspace = 0 }
+"Alt + 2" = { switch_to_workspace = 1 }
+"Alt + 3" = { switch_to_workspace = 2 }
+"Alt + 4" = { switch_to_workspace = 3 }
+"Alt + 5" = { switch_to_workspace = 4 }
+"Alt + 6" = { switch_to_workspace = 5 }
+"Alt + 7" = { switch_to_workspace = 6 }
+"Alt + 8" = { switch_to_workspace = 7 }
+"Alt + 9" = { switch_to_workspace = 8 }
+
+# send the window to a workspace (you stay here, like yabai)
+"Shift + Alt + 1" = { move_window_to_workspace = 0 }
+"Shift + Alt + 2" = { move_window_to_workspace = 1 }
+"Shift + Alt + 3" = { move_window_to_workspace = 2 }
+"Shift + Alt + 4" = { move_window_to_workspace = 3 }
+"Shift + Alt + 5" = { move_window_to_workspace = 4 }
+"Shift + Alt + 6" = { move_window_to_workspace = 5 }
+"Shift + Alt + 7" = { move_window_to_workspace = 6 }
+"Shift + Alt + 8" = { move_window_to_workspace = 7 }
+"Shift + Alt + 9" = { move_window_to_workspace = 8 }
