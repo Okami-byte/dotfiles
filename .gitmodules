@@ -1,0 +1,4 @@
+[submodule "sketchybar"]
+	path = sketchybar
+	url = https://github.com/Okami-byte/sketchybar.git
+	branch = main
