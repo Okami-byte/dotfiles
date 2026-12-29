@@ -75,6 +75,7 @@ execs = mergeTables({
 		local f = io.open(p, "r")
 		return f and f:close() and p
 	end)(),
+	macmon = cmdPath("macmon") or log("lua-main", "No macmon in path"),
 	tmux = cmdPath("tmux") or log("lua-main", "No tmux in path"),
 	sesh = cmdPath("sesh") or log("lua-main", "No sesh in path"),
 	-- rex is only on PATH inside Rex terminals; fall back to the server bundle

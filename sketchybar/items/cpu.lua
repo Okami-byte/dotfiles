@@ -144,6 +144,13 @@ function mod.load(separator, palette)
 	)
 
 	local top_process = "ps -Aceo pid,pcpu,comm -r | awk 'NR==2{printf \"%s%% - %s [%s]\", $2, $3, $1}'"
+	-- Whole-system power from macmon (sudoless); one 500ms sample fits inside a cpu_update tick
+	if execs.macmon then
+		top_process = top_process
+			.. "; "
+			.. execs.macmon
+			.. [[ pipe -s 1 -i 500 | sed -nE 's/.*"sys_power":([0-9.]+).*/\1/p' | xargs printf ' | %.2fW']]
+	end
 
 	mod.graph:subscribe("cpu_update", function(env)
 		local load = tonumber(env.total_load)

@@ -212,6 +212,8 @@ brew "lua-language-server"
 brew "luarocks"
 # Apple Silicon Monitor Top written in Go Lang
 brew "mactop"
+# Sudoless performance monitoring for Apple Silicon processors (sketchybar CPU wattage)
+brew "macmon"
 # Mac App Store command-line interface
 brew "mas"
 # Control and observe media playback from the command-line
