@@ -469,9 +469,12 @@ local function loadRiftSpaces(zones)
 		zones.brackets.spaces[i] = item
 
 		item:subscribe("mouse.clicked", function(env)
-			-- yabai's right click destroys the space; rift workspaces are fixed and
-			-- an empty one leaves the bar by itself, so both buttons just switch
-			sbar.exec(execs.rift .. " execute workspace switch " .. (i - 1))
+			if env.BUTTON == "right" then
+				-- like yabai's right click: "destroy" (its windows move one workspace back)
+				sbar.exec(os.getenv("HOME") .. "/.dotfiles/rift/scripts/destroy_workspace.sh " .. (i - 1))
+			else
+				sbar.exec(execs.rift .. " execute workspace switch " .. (i - 1))
+			end
 		end)
 		item:subscribe("mouse.entered", yabaiMouseHover(item))
 	end
@@ -481,9 +484,18 @@ local function loadRiftSpaces(zones)
 	watcher:subscribe({ "rift_workspace_changed", "rift_windows_changed", "front_app_switched", "system_woke" }, riftRefresh)
 	mod.items["rift_watcher"] = watcher
 
-	-- Plain separator: rift workspaces are fixed, so there's no "+" to create one
-	-- (alt - 4..9 go straight to the empty ones)
 	mod.items["separator"] = sbar.add("item", mod.properties.separator)
+	mod.items["separator"]:subscribe({ "mouse.entered", "mouse.exited", "mouse.clicked" }, function(env)
+		local item = mod.items["separator"]
+		if env.SENDER == "mouse.entered" then
+			item:set({ icon = { string = "􀏩" } })
+		elseif env.SENDER == "mouse.exited" then
+			item:set({ icon = { string = mod.properties.separator.icon.string } })
+		else
+			-- rift workspaces are fixed: "create" jumps to the next unused one
+			sbar.exec(os.getenv("HOME") .. "/.dotfiles/rift/scripts/new_workspace.sh")
+		end
+	end)
 
 	mod.items["front_app"] = sbar.add("item", mod.properties.front_app)
 	mod.items["front_app"]:subscribe("mouse.clicked", function(_)

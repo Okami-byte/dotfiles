@@ -183,10 +183,9 @@ app_rules = [
 # Workspaces and displays are 0-based here, so Alt + 1 is workspace 0.
 # exec runs a program without a shell, so commands that need $HOME go through sh -c.
 #
-# Not here: alt - w window mode (left out on purpose); cmd + alt - n / w create and
-# destroy space (rift workspaces are fixed: alt - 4..9 reach the empty ones, and
-# they drop out of the bar when left); shift + alt - p picture-in-picture (rift
-# can't keep a window on every workspace); shift + alt - x / y mirror (no mirror).
+# Not here: alt - w window mode (left out on purpose); shift + alt - p
+# picture-in-picture (rift can't keep a window on every workspace);
+# shift + alt - x / y mirror (rift has no mirror).
 
 # ── Popups and apps ───────────────────────────────────────────────────
 "Alt + N" = { exec = ["sh", "-c", "$HOME/.dotfiles/wezterm/toggle_popup.sh floating_notes.lua FLOATING_NOTES"] }
@@ -253,6 +252,11 @@ app_rules = [
 "Alt + Tab" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/stack_cycle.sh next"] }
 
 # ── Workspaces ────────────────────────────────────────────────────────
+# create: jump to the next unused workspace (also the "+" in SketchyBar)
+"Meta + Alt + N" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/new_workspace.sh"] }
+# destroy: move its windows to the workspace before it (also right-click in SketchyBar)
+"Meta + Alt + W" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/destroy_workspace.sh"] }
+
 "Alt + 1" = { switch_to_workspace = 0 }
 "Alt + 2" = { switch_to_workspace = 1 }
 "Alt + 3" = { switch_to_workspace = 2 }
