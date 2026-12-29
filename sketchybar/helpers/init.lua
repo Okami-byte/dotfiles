@@ -107,12 +107,14 @@ end
 -- e.g. { "com.apple.menuextra.focusmode", "com.apple.menuextra.controlcenter" }.
 -- On macOS 27 the system extras belong to MenuBarAgent, which the menus
 -- helper can't see; matching on the identifier also survives reordering.
-function clickMenuExtra(identifiers)
+-- With `option` set, Option is held during the click (e.g. the Sound extra
+-- then lists input devices).
+function clickMenuExtra(identifiers, option)
 	local wanted = {}
 	for _, id in ipairs(identifiers) do
 		table.insert(wanted, '"' .. id .. '"')
 	end
-	sbar.exec([[osascript -e '
+	local script = [[osascript -e '
 		tell application "System Events" to tell process "MenuBarAgent"
 			set found to {}
 			repeat with g in every group of menu bar 1
@@ -131,7 +133,12 @@ function clickMenuExtra(identifiers)
 				end repeat
 			end repeat
 		end tell
-	']])
+	']]
+	if option then
+		local key = [[osascript -e 'tell application "System Events" to key %s option']]
+		script = string.format(key, "down") .. "; " .. script .. "; " .. string.format(key, "up")
+	end
+	sbar.exec(script)
 end
 
 -- Sketchybar

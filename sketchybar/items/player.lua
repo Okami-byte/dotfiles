@@ -243,7 +243,7 @@ function mod.load(separator, icons)
 	end)
 
 	local display_player = function(env)
-		sbar.exec(execs.menubar .. ' -s "' .. menu_items.media_player .. '"')
+		clickMenuExtra(menu_items.media_player.ids)
 	end
 
 	mod.title:subscribe("mouse.clicked", display_player)

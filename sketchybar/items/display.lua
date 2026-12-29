@@ -69,7 +69,7 @@ function mod.load()
     bd_update(mod.item)({})
   else
     mod.item:subscribe("mouse.clicked", function(env)
-      sbar.exec(execs.menubar .. " -s " .. menu_items.display)
+      clickMenuExtra(menu_items.display.ids)
     end)
   end
 

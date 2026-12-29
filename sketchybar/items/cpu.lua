@@ -1,8 +1,12 @@
 local mod = {}
 
-local GRAPH_WIDTH = 75
-local PERCENT_WIDTH = 24
-local ICON_WIDTH = 18
+-- Layout (left to right, right of the notch):
+--   top:    "<top process>" label spanning the whole widget
+--   bottom: "<load>%" then the load graph
+local GRAPH_WIDTH = 100
+local PERCENT_WIDTH = 28
+local GAP = 2
+local WIDGET_WIDTH = PERCENT_WIDTH + GAP + GRAPH_WIDTH
 
 -- Setup
 function mod.setup(bar, palette)
@@ -14,13 +18,35 @@ function mod.setup(bar, palette)
 	}
 
 	mod.properties = {
+		percent = {
+			position = "e",
+			drawing = false,
+
+			padding_left = 18,
+			padding_right = 0,
+			y_offset = -(bar.config.height / 2) + graph_margin + 8,
+
+			label = {
+				string = "0%",
+				drawing = true,
+				align = "left",
+				width = PERCENT_WIDTH,
+				padding_left = 0,
+				padding_right = 0,
+				font = { family = config.font, style = "Bold", size = 10.0 },
+			},
+
+			icon = { drawing = false },
+			background = { drawing = false },
+		},
+
 		graph = {
 			position = "e",
 			drawing = false,
 			updates = "on", -- keep graph history while hidden
 
-			padding_left = 24,
-			padding_right = -53,
+			padding_left = GAP,
+			padding_right = 0,
 			y_offset = -(bar.config.height / 2) + graph_margin + 7,
 
 			graph = { color = palette.text.subtle },
@@ -34,44 +60,13 @@ function mod.setup(bar, palette)
 			},
 		},
 
-		percent = {
-			position = "e",
-			drawing = false,
-
-			padding_left = 18,
-			padding_right = 0,
-			y_offset = -(bar.config.height / 2) + graph_margin + 8,
-
-			-- icon = {
-			-- 	string = "",
-			-- 	drawing = true,
-			-- 	color = palette.text.subtle,
-			-- 	width = ICON_WIDTH,
-			-- 	padding_left = 0,
-			-- 	padding_right = 0,
-			-- 	font = { family = config.font, style = "Regular", size = 10.0 },
-			-- },
-
-			label = {
-				string = "0%",
-				drawing = true,
-				width = PERCENT_WIDTH,
-				padding_left = 0,
-				padding_right = 0,
-				font = { family = config.font, style = "Bold", size = 10.0 },
-			},
-
-			background = { drawing = false },
-		},
-
 		label = {
 			position = "e",
 			drawing = false,
 
-			-- Negative paddings pull the item back to overlap the graph+percent area.
-			-- Account for icon width so the top text aligns with the widget's left edge.
-			padding_left = -(PERCENT_WIDTH + ICON_WIDTH + 28),
-			padding_right = -GRAPH_WIDTH,
+			-- Pulled back over the percent and graph so the text starts at the widget's left edge
+			padding_left = -WIDGET_WIDTH,
+			padding_right = 0,
 			y_offset = math.floor(bar.config.height / 2) - graph_margin - 5,
 
 			icon = { drawing = false },
@@ -79,7 +74,8 @@ function mod.setup(bar, palette)
 			label = {
 				string = "CPU",
 				drawing = true,
-				width = GRAPH_WIDTH + PERCENT_WIDTH + ICON_WIDTH,
+				align = "left",
+				width = WIDGET_WIDTH,
 				padding_left = 0,
 				padding_right = 0,
 				color = palette.text.subtle,
@@ -108,8 +104,9 @@ end
 
 -- Load
 function mod.load(separator, palette)
-	mod.graph = sbar.add("graph", "cpu_graph", GRAPH_WIDTH, mod.properties.graph)
+	-- Order matters: "e" items are laid out left to right as added
 	mod.graph_percent = sbar.add("item", "cpu_percent", mod.properties.percent)
+	mod.graph = sbar.add("graph", "cpu_graph", GRAPH_WIDTH, mod.properties.graph)
 	mod.graph_label = sbar.add("item", "cpu_label", mod.properties.label)
 
 	mod.visible = false
