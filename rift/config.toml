@@ -10,7 +10,7 @@
 # on this Mac, so respect_reduce_motion is off or rift would skip them anyway.
 animate = true
 animation_duration = 0.18
-animation_easing = "spring"
+animation_easing = "linear"
 respect_reduce_motion = false
 
 # Manage every Space, like yabai (rift defaults to opt-in per Space with Alt-Z)
