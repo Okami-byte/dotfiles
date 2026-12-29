@@ -270,6 +270,16 @@ rex.action({
 		local cols, rows = 300, 80
 		for _, win in ipairs(view.windows or {}) do
 			if win.window_id == view.active_window_id then
+				-- An unnamed tab's label is "Window <id suffix>"; show the pane's
+				-- title instead, as the tab bar does.
+				local tab = win.label
+				if tab == nil or tab:match("^Window %x+$") then
+					local t = rex.block.call("com.superlogical.terminal", "title", {})
+					tab = t and ((t.title ~= "" and t.title) or (t.owner and t.owner.name)) or nil
+				end
+				if tab and tab ~= "" then
+					label = label .. " | " .. tab
+				end
 				local id = ctx.block_id or win.focused_block_id
 				for _, layer in ipairs(win.layers or {}) do
 					local rect = block_rect(layer.layout, id)
@@ -291,7 +301,7 @@ rex.action({
 			layout = rex.layout.block({
 				flavor = "com.superlogical.terminal.shell",
 				label = label,
-				options = { command = { "sh", "-c", 'printf "\\033[?25l%s" "$1"; sleep 1', "sh", label } },
+				options = { command = { "sh", "-c", 'printf "\\033[?25l%s" "$1"; sleep 2', "sh", label } },
 			}),
 		})
 		if ok == nil then
