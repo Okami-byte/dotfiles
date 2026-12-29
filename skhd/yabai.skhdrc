@@ -112,8 +112,7 @@ shift + alt - 9 : yabai -m window --space 9;
 # ── Window mode ───────────────────────────────────────────────────────
 # alt - w enters, esc or alt - w leaves. Single keys, no modifiers to hold.
 # "@" captures all keys while in the mode so stray letters don't get typed.
-# SketchyBar shows a "window" flash next to the front app while it's active.
-:: window @ : sketchybar --trigger skhd_mode MODE=window
+:: window @
 
 alt - w ; window
 window < alt - w ; default

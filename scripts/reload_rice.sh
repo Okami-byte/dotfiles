@@ -14,7 +14,7 @@ for cmd in skhd "$wm_cmd" brew; do
 done
 
 if [[ "$wm" == rift ]]; then
-  rift-cli service restart || echo "rift : didn't work"
+  rift service restart || echo "rift : didn't work"
 else
   yabai --restart-service || echo "yabai : didn't work"
 fi

@@ -28,18 +28,16 @@ if [[ "$("$HOME/.dotfiles/scripts/wm.sh" current)" == rift ]]; then
     open -n -a WezTerm --args --config-file "$config" start --always-new-process
     exit
   fi
-  read -r id pid ws focused < <(jq -r '[(.id | tojson), .id.pid, .ws, .is_focused] | @tsv' <<<"$window")
+  read -r id idx pid ws focused < <(jq -r '[(.id | tojson), .id.idx, .id.pid, .ws, .is_focused] | @tsv' <<<"$window")
   if [[ "$focused" == "true" ]]; then
     set_visible false
     exit
   fi
+  # rift has no "hidden" flag and can't focus a hidden app's window: always unhide
+  set_visible true
   here=$(rift-cli query workspaces | jq '.[] | select(.is_active) | .index')
-  if [[ "$ws" != "$here" ]]; then
-    rift-cli execute window focus --window-id "$id"
-    rift-cli execute workspace move-window "$here"
-    rift-cli execute workspace switch "$here"
-  fi
-  rift-cli execute window focus --window-id "$id"
+  [[ "$ws" != "$here" ]] && rift-cli execute workspace move-window "$here" "$idx" >/dev/null
+  rift-cli execute window focus --window-id "$id" >/dev/null
   exit
 fi
 

@@ -30,10 +30,17 @@ use_keymap() {
   skhd --reload 2>/dev/null || skhd --restart-service
 }
 
+# rift-cli blocks (rather than failing) while rift isn't up, so cap each try
+if command -v gtimeout &>/dev/null; then
+  capped() { gtimeout 2 "$@"; }
+else
+  capped() { "$@"; }
+fi
+
 wait_for() { # wait_for <command...>: up to ~10s for it to succeed
-  for _ in $(seq 50); do
-    "$@" &>/dev/null && return 0
-    sleep 0.2
+  for _ in $(seq 20); do
+    capped "$@" &>/dev/null && return 0
+    sleep 0.5
   done
   return 1
 }
@@ -45,22 +52,22 @@ case "$1" in
   rift)
     yabai --stop-service 2>/dev/null
     yabai --uninstall-service 2>/dev/null
-    rift-cli service install 2>/dev/null
-    rift-cli service start
+    rift service install 2>/dev/null
+    rift service start
     use_keymap rift
     if wait_for rift-cli query displays; then
       echo "rift is running"
     else
       echo "rift isn't answering yet. If macOS asked for Accessibility access, allow Rift"
-      echo "in System Settings > Privacy & Security > Accessibility, then run: rift-cli service restart"
+      echo "in System Settings > Privacy & Security > Accessibility, then run: rift service restart"
     fi
     # rift reloads the bar itself when it starts (config.toml run_on_start); this
     # covers the case where it was already running
     sketchybar --reload
     ;;
   yabai)
-    rift-cli service stop 2>/dev/null
-    rift-cli service uninstall 2>/dev/null
+    rift service stop 2>/dev/null
+    rift service uninstall 2>/dev/null
     yabai --install-service 2>/dev/null
     yabai --start-service
     use_keymap yabai

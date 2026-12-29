@@ -1,4 +1,5 @@
 tap "1architect/macspace"
+tap "acsandmann/tap", trusted: { formulae: ["rift"] }
 tap "altalt-org/alt", trusted: true
 tap "anomalyco/tap", trusted: true
 tap "antoniorodr/cronboard", trusted: true
@@ -370,6 +371,8 @@ brew "zsh-syntax-highlighting"
 brew "asmvik/formulae/skhd"
 # A tiling window manager for macOS based on binary space partitioning
 brew "asmvik/formulae/yabai"
+# Tiling window manager with virtual workspaces; scripts/wm.sh switches between it and yabai
+brew "acsandmann/tap/rift"
 # Keyboard tester in terminal
 brew "bloznelis/tap/kbt"
 # Coding agent with the IDE wired in

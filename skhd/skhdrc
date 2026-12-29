@@ -22,9 +22,6 @@ lctrl + alt - r : $HOME/.dotfiles/scripts/reload_rice.sh
 # rcmd - return : open -n -a "kitty"
 rcmd - return : open -n -a "wezterm"
 
-:: default : sketchybar --trigger skhd_enabled SKHD_ENABLED=false; sketchybar --trigger request_bg REQUEST_BG=false; sketchybar --trigger skhd_mode MODE=default
-:: bg_select : sketchybar --trigger skhd_enabled SKHD_ENABLED=false; sketchybar --trigger request_bg REQUEST_BG=true;
-
 
 # ── Window manager keys ───────────────────────────────────────────────
 # wm.skhdrc links to yabai.skhdrc or rift.skhdrc. scripts/wm.sh switches it

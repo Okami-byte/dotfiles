@@ -117,19 +117,20 @@ rm -f "$RESULT"
 
 if [[ "$WM" == rift ]]; then
   sleep 0.2 # let the panel go and macOS settle focus
-  # Focusing a window also switches to its workspace
-  rift-cli execute window focus --window-id "$id" 2>>"$LOG"
-  if [[ "$key" == "ctrl-p" && "$space" != "$here" ]]; then
+  idx=$(jq -r .idx <<<"$id")
+  if [[ "$key" == "ctrl-p" ]]; then
     log launch "pulling window $id to workspace $here"
-    rift-cli execute workspace move-window "$here" 2>>"$LOG"
-    rift-cli execute workspace switch "$here" 2>>"$LOG"
-    rift-cli execute window focus --window-id "$id" 2>>"$LOG"
+    [[ "$space" != "$here" ]] && rift-cli execute workspace move-window "$here" "$idx" >/dev/null 2>>"$LOG"
+    space=$here
   fi
+  # rift-cli doesn't follow a window to its workspace when focusing it: go there first
+  [[ "$space" != "$here" ]] && rift-cli execute workspace switch "$space" >/dev/null 2>>"$LOG"
+  rift-cli execute window focus --window-id "$id" >/dev/null 2>>"$LOG"
   if [[ "$key" == "ctrl-p" ]]; then
     # A floating window won't tile; switch it back to tiled so it joins the layout
     floating=$(rift-cli query workspaces | jq -r --argjson id "$id" '.[].windows[] | select(.id == $id) | .is_floating')
     log launch "pulled window floating: $floating"
-    [[ "$floating" == "true" ]] && rift-cli execute window toggle-float 2>>"$LOG"
+    [[ "$floating" == "true" ]] && rift-cli execute window toggle-float >/dev/null 2>>"$LOG"
   fi
   log launch "now on workspace $(rift_here)"
   exit 0

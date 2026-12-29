@@ -6,6 +6,9 @@
 -- different from the last one shown (so moving between tiled windows is quiet).
 -- skhd layout keys send `sketchybar --trigger window_focus` so toggling
 -- float/zoom/stack/bsp flashes too.
+--
+-- With rift (config.window_manager == "rift") the same flash reads rift's layout
+-- query and follows its workspace / focus / layout events instead.
 
 local M = {}
 
@@ -17,7 +20,6 @@ local ICONS = {
 	stack = "\u{F24D}", -- clone
 	float = "\u{F2D2}", -- window-restore
 	zoom = "\u{F065}", -- expand
-	window = "\u{F047}", -- arrows (skhd window mode)
 }
 
 local function stateOf(space, win)
@@ -39,18 +41,62 @@ local function stateOf(space, win)
 	return "bsp"
 end
 
+-- rift: the node for window `id` in the layout tree, and whether its parent is a stack
+local function riftFind(node, id, in_stack)
+	if type(node) ~= "table" then
+		return nil
+	end
+	local w = node.window_id
+	if w and w.pid == id.pid and w.idx == id.idx then
+		return node, in_stack
+	end
+	local stack = (node.layout_kind or ""):find("stack") ~= nil
+	for _, child in ipairs(node.children or {}) do
+		local found, parent_stack = riftFind(child, id, stack)
+		if found then
+			return found, parent_stack
+		end
+	end
+end
+
+local function riftStateOf(layout)
+	if type(layout) ~= "table" then
+		return "bsp"
+	end
+	local focused = layout.focused_window
+	if focused then
+		for _, f in ipairs(layout.floating_windows or {}) do
+			if f.pid == focused.pid and f.idx == focused.idx then
+				return "float"
+			end
+		end
+		local node, in_stack = riftFind(layout.container_tree, focused, false)
+		if node and (node.is_fullscreen or node.is_fullscreen_within_gaps) then
+			return "zoom"
+		end
+		if in_stack then
+			return "stack"
+		end
+	end
+	local mode = layout.mode or "bsp"
+	if mode == "stack" then
+		return "stack"
+	elseif mode == "floating" then
+		return "float"
+	end
+	return "bsp"
+end
+
 function M.attach(palette)
 	M.colors = {
 		bsp = palette.colors.cyan,
 		stack = palette.colors.purple,
 		float = palette.colors.yellow,
 		zoom = palette.colors.orange,
-		window = palette.colors.red,
 	}
 	M.token = 0
 	M.visible = false
 	M.last = nil
-	M.mode = false -- true while skhd window mode is active
 
 	M.item = sbar.add("item", "yabai_state", {
 		drawing = false,
@@ -113,38 +159,16 @@ function M.attach(palette)
 		end)
 	end
 
-	-- skhd window mode: show "window" and keep it up until the mode ends
-	local function showMode()
-		M.mode = true
-		M.token = M.token + 1
-		local color = M.colors.window
-		M.item:set({
-			icon = { string = ICONS.window, color = color },
-			label = { string = "window", color = color },
-		})
-		if not M.visible then
-			M.visible = true
-			M.item:set({ drawing = true, width = 0 })
-			animate({ width = "dynamic" })
-		end
-	end
-
-	local function hideMode()
-		M.mode = false
-		M.token = M.token + 1
-		local mine = M.token
-		animate({ width = 0 })
-		sbar.delay(0.3, function()
-			if mine == M.token then
-				M.item:set({ drawing = false })
-				M.visible = false
-			end
-		end)
-	end
-
 	local function update(force)
-		if M.mode then
-			return -- don't flash over the window-mode indicator
+		if config.window_manager == "rift" then
+			sbar.exec(execs.rift .. " query layout 2>/dev/null", function(layout)
+				local state = riftStateOf(layout)
+				if force or state ~= M.last then
+					flash(state)
+				end
+				M.last = state
+			end)
+			return
 		end
 		sbar.exec(execs.yabai .. " -m query --spaces --space", function(space)
 			sbar.exec(execs.yabai .. " -m query --windows --window 2>/dev/null", function(win)
@@ -157,21 +181,24 @@ function M.attach(palette)
 		end)
 	end
 
-	M.item:subscribe("space_change", function()
-		update(true)
-	end)
-	M.item:subscribe("window_focus", function()
-		update(false)
-	end)
-
-	sbar.add("event", "skhd_mode") -- sent by skhdrc mode declarations
-	M.item:subscribe("skhd_mode", function(env)
-		if env.MODE == "window" then
-			showMode()
-		elseif M.mode then
-			hideMode()
+	if config.window_manager == "rift" then
+		for _, event in ipairs({ "rift_workspace_changed", "rift_focus_changed", "rift_layout_changed" }) do
+			sbar.add("event", event)
 		end
-	end)
+		M.item:subscribe("rift_workspace_changed", function()
+			update(true)
+		end)
+		M.item:subscribe({ "rift_focus_changed", "rift_layout_changed" }, function()
+			update(false)
+		end)
+	else
+		M.item:subscribe("space_change", function()
+			update(true)
+		end)
+		M.item:subscribe("window_focus", function()
+			update(false)
+		end)
+	end
 
 	return M.item
 end

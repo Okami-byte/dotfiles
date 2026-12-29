@@ -8,15 +8,18 @@
 # a window as it floats can't be done from rift-cli.
 
 [settings]
-# yabai: window_animation_duration 0.0
-animate = false
+# Animations on (yabai had window_animation_duration 0.0). macOS Reduce Motion is on
+# on this Mac, so respect_reduce_motion is off or rift would skip them anyway.
+animate = true
 animation_duration = 0.18
 animation_easing = "spring"
-respect_reduce_motion = true
+respect_reduce_motion = false
 
 # Manage every Space, like yabai (rift defaults to opt-in per Space with Alt-Z)
 default_disable = false
-persist_state_between_restarts = false
+# Keep workspaces and layouts across rift restarts (lctrl + alt - r restarts it);
+# yabai never loses them because windows live on macOS Spaces.
+persist_state_between_restarts = true
 
 # Updates come through brew (brew upgrade); rift doesn't update itself
 auto_download_updates = false
@@ -157,9 +160,10 @@ app_rules = [
   { app_name = "mpv", floating = true },
   { app_id = "com.apple.finder", title_regex = "(Co(py|nnect)|Move|Info|Pref)", floating = true },
   { app_name = "System Information", title_substring = "About This Mac", floating = true },
-  # WezTerm popups (wezterm/toggle_popup.sh). yabai leaves them alone because they're
-  # borderless; rift needs telling.
-  { app_name = "WezTerm", title_substring = "FLOATING_NOTES", floating = true },
+  # WezTerm popups (wezterm/toggle_popup.sh). They're borderless, so rift ignores them
+  # by default: manage = true makes rift track them (to focus and move them between
+  # workspaces), floating = true keeps them out of the tiling.
+  { app_name = "WezTerm", title_substring = "FLOATING_NOTES", manage = true, floating = true },
 ]
 
 [modifier_combinations]
