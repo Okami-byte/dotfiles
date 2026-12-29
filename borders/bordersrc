@@ -1,11 +1,13 @@
 #!/bin/bash
 
 options=(
-  style=rounded
-  width=5.0
+  style=round
+  width=4.0
   hidpi=on
-  active_color=0xff89dceb # Catppuccin Mocha - Glow
-  # active_color=0xffeba0ac # Catppuccin Mocha - Maroon
+  # active_color=0x99ffffff # white @ 60% - subtle edge on any wallpaper
+  inactive_color=0x00000000 # no outline on unfocused windows
+  active_color="glow(0x66ffffff)" # soft white halo @ 40%
+  # active_color=0xff89dceb # Catppuccin Mocha - Glow
   # active_color="gradient(top_right=0xff31748f,bottom_left=0xffeb6f92)"
 )
 
