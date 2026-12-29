@@ -221,6 +221,69 @@ rex.bind(leader .. ">shift+w", "sesh_windows")
 rex.bind(leader .. ">shift+o", "sesh_url")
 rex.bind(leader .. ">shift+l", "sesh_last")
 
+-- ── Where am I ────────────────────────────────────────────────────────
+-- Flash the session name in a tiny box in the top-right corner for a moment.
+
+-- Find the rect [x, y, w, h] of block `id` in a layout tree.
+local function block_rect(node, id)
+	if node == nil then
+		return nil
+	end
+	if node.block_id == id then
+		return node.rect
+	end
+	if node.split then
+		return block_rect(node.split.before, id) or block_rect(node.split.after, id)
+	end
+end
+
+rex.action({
+	name = "whereami",
+	title = "Where Am I",
+	category = "Sessions",
+	run = function(ctx)
+		-- rex.session_id is only set in scripts; actions get it from ctx.
+		local view, verr = rex.call("session.view", { session_id = ctx.session_id })
+		if view == nil then
+			error(verr or "can't read the session", 0)
+		end
+		local label = view.label or "?"
+
+		-- Window size in cells = focused pane's size / its share of the window.
+		local cols, rows = 300, 80
+		for _, win in ipairs(view.windows or {}) do
+			if win.window_id == view.active_window_id then
+				local id = ctx.block_id or win.focused_block_id
+				for _, layer in ipairs(win.layers or {}) do
+					local rect = block_rect(layer.layout, id)
+					local size = rect and rex.block.call("com.superlogical.terminal", "size", {})
+					if size and size.columns then
+						cols, rows = size.columns / rect[3], size.rows / rect[4]
+						break
+					end
+				end
+			end
+		end
+
+		-- The floating frame takes about 3 rows and 2 columns around the text.
+		local w = math.min((#label + 4) / cols, 0.5)
+		local h = math.min(4 / rows, 0.2)
+		local ok, err = rex.session.new_layer({
+			bounds = { 1 - w - 0.005, 0.005, w, h },
+			focus = false,
+			layout = rex.layout.block({
+				flavor = "com.superlogical.terminal.shell",
+				options = { command = { "sh", "-c", 'printf "\\033[?25l%s" "$1"; sleep 1', "sh", label } },
+			}),
+		})
+		if ok == nil then
+			error(err, 0)
+		end
+	end,
+})
+
+rex.bind(leader .. ">i", "whereami")
+
 -- ── Shell history ─────────────────────────────────────────────────────
 
 dofile(home .. "/.config/rex/history.lua") -- prefix ctrl+h
