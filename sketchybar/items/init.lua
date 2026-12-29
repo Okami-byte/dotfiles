@@ -58,6 +58,7 @@ function mod.setup(bar, zones, icons, palette)
 
 	mod.battery = require("items.battery").setup(icons, palette)
 	mod.wifi = require("items.wifi").setup(icons, palette)
+	mod.bluetooth = require("items.bluetooth").setup(icons, palette)
 	mod.display = require("items.display").setup(mod, icons)
 
 	mod.pkgs = require("items.pkgs").setup(icons, palette)
@@ -88,6 +89,7 @@ function mod.load(zones, icons, palette)
 
 	mod.battery.load(icons, palette).item:set({ padding_left = 0 })
 	mod.wifi.load(mod, icons, palette).item:set({ padding_left = 0 })
+	mod.bluetooth.load(icons, palette).item:set({ padding_left = 2 })
 	mod.display.load()
 
 	mod.pkgs.load(icons, palette).item:set({ padding_left = 0 })
@@ -134,6 +136,7 @@ function mod.load(zones, icons, palette)
 	zones.brackets.dynamic_brackets[3] = {
 		mod.battery.item,
 		mod.wifi.item,
+		mod.bluetooth.item,
 		mod.display.item,
 	}
 
