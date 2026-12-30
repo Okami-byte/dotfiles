@@ -35,7 +35,7 @@ Dotfiles for my M3 Max MacBook Pro, running macOS 27.
 - **Tools** : [zoxide](https://github.com/ajeetdsouza/zoxide), [fzf](https://github.com/junegunn/fzf)
 - **Browser**: [Zen-Browser](https://zen-browser.app/)
 
-Also kept in the repo but not part of the daily setup: AeroSpace, WezTerm, Ghostty, kanata, and the `sketchybar.full` / `sketchybar.minimal` / `sketchybar.sh` bar variants. The main bar is `sketchybar/`, a git submodule of [Okami-byte/sketchybar](https://github.com/Okami-byte/sketchybar). Cloning by hand? Use `git clone --recurse-submodules`, or run `git submodule update --init` afterwards.
+Also kept in the repo but not part of the daily setup: AeroSpace, WezTerm, Ghostty and kanata. Older bar versions live on [archive branches](https://github.com/Okami-byte/sketchybar#older-versions) in the sketchybar repo. The main bar is `sketchybar/`, a git submodule of [Okami-byte/sketchybar](https://github.com/Okami-byte/sketchybar). Cloning by hand? Use `git clone --recurse-submodules`, or run `git submodule update --init` afterwards.
 
 ## Installation
 
