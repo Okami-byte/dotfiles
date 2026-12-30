@@ -112,9 +112,19 @@ if [[ -d "$DOTFILES_DIR/.git" ]]; then
   else
     warn "Could not fast-forward $DOTFILES_DIR (local changes?). Using it as is."
   fi
+  # Submodules (e.g. sketchybar/, its own repo): set up only the ones not checked
+  # out yet, so a submodule you're working in isn't reset to the pinned commit.
+  while read -r _ sub; do
+    [[ -e "$DOTFILES_DIR/$sub/.git" ]] && continue
+    if git -C "$DOTFILES_DIR" submodule update --init --recursive --quiet -- "$sub"; then
+      ok "Submodule $sub ready"
+    else
+      warn "Could not set up submodule $sub. If $DOTFILES_DIR/$sub has leftover files, move them aside, then run: git -C $DOTFILES_DIR submodule update --init -- $sub"
+    fi
+  done < <(git -C "$DOTFILES_DIR" config -f .gitmodules --get-regexp '\.path$')
 else
   info "Cloning into $DOTFILES_DIR"
-  git clone "$DOTFILES_REPO" "$DOTFILES_DIR" || die "Could not clone $DOTFILES_REPO."
+  git clone --recurse-submodules "$DOTFILES_REPO" "$DOTFILES_DIR" || die "Could not clone $DOTFILES_REPO."
 fi
 
 # ── Homebrew packages ────────────────────────────────────────────────────

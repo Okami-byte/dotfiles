@@ -26,7 +26,7 @@ Dotfiles for my M3 Max MacBook Pro, running macOS 27.
 - **Sessions** : [sesh](https://github.com/joshmedeski/sesh) on top of [tmux](https://github.com/tmux/tmux)
 - **Window Management** : [yabai](https://github.com/koekeishiya/yabai) and [JankyBorders](https://github.com/FelixKratz/JankyBorders)
 - **Launcher**: [Raycast](https://www.raycast.com)
-- **Bar** : [Sketchybar](https://github.com/FelixKratz/SketchyBar)
+- **Bar** : [Sketchybar](https://github.com/FelixKratz/SketchyBar), config in its own repo: [Okami-byte/sketchybar](https://github.com/Okami-byte/sketchybar)
 - **File Management** : [yazi](https://github.com/sxyazi/yazi)
 - **Hotkeys** : [skhd](https://github.com/koekeishiya/skhd) and [Karabiner-Elements](https://karabiner-elements.pqrs.org)
 - **Vim** : [neovim](https://neovim.io) / [lazyvim](https://github.com/LazyVim/LazyVim) to manage plugins
@@ -35,7 +35,7 @@ Dotfiles for my M3 Max MacBook Pro, running macOS 27.
 - **Tools** : [zoxide](https://github.com/ajeetdsouza/zoxide), [fzf](https://github.com/junegunn/fzf)
 - **Browser**: [Zen-Browser](https://zen-browser.app/)
 
-Also kept in the repo but not part of the daily setup: AeroSpace, WezTerm, Ghostty, kanata, and the `sketchybar.full` / `sketchybar.minimal` / `sketchybar.sh` bar variants. The main bar is `sketchybar/`.
+Also kept in the repo but not part of the daily setup: AeroSpace, WezTerm, Ghostty, kanata, and the `sketchybar.full` / `sketchybar.minimal` / `sketchybar.sh` bar variants. The main bar is `sketchybar/`, a git submodule of [Okami-byte/sketchybar](https://github.com/Okami-byte/sketchybar). Cloning by hand? Use `git clone --recurse-submodules`, or run `git submodule update --init` afterwards.
 
 ## Installation
 
