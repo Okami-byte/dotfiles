@@ -20,7 +20,10 @@ if [ "$mode" = started ]; then
   # pane borders, so the spinner and timer appear (borders only redraw on events).
   sleep 3
   read -r running cmd < <(tmux display-message -p -t "$pane" '#{pane_command_running} #{pane_current_command}' 2>/dev/null) || exit 0
-  [ "$running" = 1 ] && tmux set-option -p -t "$pane" @last_command "$cmd"
+  [ "$running" = 1 ] || exit 0
+  tmux set-option -p -t "$pane" @last_command "$cmd"
+  # ...and the status lines, so the tab spinner shows now, not at the next status-interval.
+  tmux list-clients -F '#{client_name}' | while read -r c; do tmux refresh-client -S -t "$c"; done
   exit 0
 fi
 
