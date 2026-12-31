@@ -15,10 +15,10 @@ mode="${1:-}" pane="${2:-}"
 [ -n "$pane" ] || exit 0
 
 if [ "$mode" = started ]; then
-  # The hook fires before the command takes over the pane. Wait out the 3s that
+  # The hook fires before the command takes over the pane. Wait out the 1s that
   # @command_busy in tmux.conf waits: setting the option then also redraws the
   # pane borders, so the spinner and timer appear (borders only redraw on events).
-  sleep 3
+  sleep 1
   read -r running cmd < <(tmux display-message -p -t "$pane" '#{pane_command_running} #{pane_current_command}' 2>/dev/null) || exit 0
   [ "$running" = 1 ] || exit 0
   tmux set-option -p -t "$pane" @last_command "$cmd"
