@@ -9,7 +9,7 @@
 
 [settings]
 # Reduce Motion is on in macOS, so rift must ignore it for animations to run
-animate = false
+animate = true
 animation_duration = 0.19
 animation_easing = "spring"
 respect_reduce_motion = false
@@ -30,15 +30,19 @@ auto_switch_workspace_on_activation = true
 # e.g. "com.raycast.macos" to stop a launcher switching workspaces
 auto_focus_blacklist = []
 
-# SketchyBar triggers; the last line reloads the bar once rift is up
+# Forward rift events to SketchyBar, then reload the bar (rift-docs: Integrations >
+# Subscribe to events). rift-cli and sketchybar are found through the PATH of rift's
+# launch agent, so start rift with `rift service start` (here: wm.sh / Ctrl+Alt+R).
+# A Rift.app opened from Finder, Spotlight or Raycast gets a bare PATH, these fail
+# without an error, and the agent's own copy can't start while it runs.
+# Reloading the config doesn't rerun these: restart rift after changing them.
 run_on_start = [
-  "rift-cli subscribe cli --event workspace_changed --command sh --args -c --args 'sketchybar --trigger rift_workspace_changed RIFT_WORKSPACE_INDEX=\"$RIFT_WORKSPACE_INDEX\" RIFT_WORKSPACE_NAME=\"$RIFT_WORKSPACE_NAME\"'",
+  "rift-cli subscribe cli --event workspace_changed --command sh --args -c --args 'sketchybar --trigger rift_workspace_changed'",
   "rift-cli subscribe cli --event windows_changed --command sh --args -c --args 'sketchybar --trigger rift_windows_changed'",
   "rift-cli subscribe cli --event focused_window_changed --command sh --args -c --args 'sketchybar --trigger rift_focus_changed'",
-  "rift-cli subscribe cli --event window_title_changed --command sh --args -c --args 'sketchybar --trigger rift_title_changed'",
   "rift-cli subscribe cli --event layout_changed --command sh --args -c --args 'sketchybar --trigger rift_layout_changed'",
   "rift-cli subscribe cli --event stacks_changed --command sh --args -c --args 'sketchybar --trigger rift_layout_changed'",
-  "sh -c 'sketchybar --reload'",
+  "sketchybar --reload",
 ]
 
 hot_reload = true
@@ -87,19 +91,21 @@ prevent_wrapping = false
 show_empty_workspaces = false
 
 [settings.ui.menu_bar]
-enabled = true
+enabled = false 
 
 # Tab strip above a stack, one tab per window
 [settings.ui.stack_line]
 enabled = true
 horiz_placement = "top"
 thickness = 28.0
+hover = "click"
 
 # Four-finger swipe left/right switches workspaces (three fingers are for dragging)
 [settings.gestures]
 enabled = true
 fingers = 4
 skip_empty = true
+haptic_pattern = "level_change"
 
 [settings.drag_drop]
 enabled = true
@@ -111,7 +117,7 @@ drop_zone_fraction = 0.25
 preview = true
 
 [virtual_workspaces]
-mode = "per_display"
+mode = "global"
 enabled = true
 default_workspace_count = 9
 auto_assign_windows = true
@@ -130,19 +136,15 @@ app_rules = [
   { app_name = "Reminders", floating = true },
   { app_name = "Pictogram", floating = true },
   { app_name = "IINA", floating = true },
-  { app_name = "Antinote", floating = true },
-  { app_name = "Numi", floating = true },
   { app_name = "zoom.us", floating = true },
   { app_name = "System Settings", floating = true },
   { app_name = "OBS", floating = true },
-  { app_name = "Be Focused", floating = true },
   { app_name = "Time Machine", floating = true },
   { app_name = "DaisyDisk", floating = true },
   { app_name = "1Password", floating = true },
   { app_name = "Voice Memos", floating = true },
   { app_name = "FaceTime", floating = true },
-  { app_name = "LuLu", floating = true },
-  { app_name = "Calculator", floating = true },
+	{ app_name = "Calculator", floating = true },
   { app_name = "Software Update", floating = true },
   { app_name = "Dictionary", floating = true },
   { app_name = "Archive Utility", floating = true },
@@ -152,7 +154,9 @@ app_rules = [
   { app_name = "Activity Monitor", floating = true },
   { app_name = "Raycast", floating = true },
   { app_name = "mpv", floating = true },
-  { app_id = "com.apple.finder", title_regex = "(Co(py|nnect)|Move|Info|Pref)", floating = true },
+	{ app_id = "com.apple.finder", floating = true, focus = false, is_resizable = true, title_regex = "(Co(py|nnect)|Move|Info|Pref)" },
+	{ app_id = "org.localsend.localsendApp", floating = true, focus = false },
+	{ app_id = "com.spotify.client", app_name = "Spotify", floating = true, focus = false, position = { x = 0.9906, y = 0.9858 }, size = { w = 849, h = 600 } },
   { app_name = "System Information", title_substring = "About This Mac", floating = true },
   # Borderless popup: manage = true so rift can focus and move it
   { app_name = "WezTerm", title_substring = "FLOATING_NOTES", manage = true, floating = true },
@@ -165,8 +169,9 @@ app_rules = [
 
 # ── Popups and apps ───────────────────────────────────────────────────
 "Alt + N" = { exec = ["sh", "-c", "$HOME/.dotfiles/wezterm/toggle_popup.sh floating_notes.lua FLOATING_NOTES"] }
+"Alt + T" = { exec = ["sh", "-c", "$HOME/.dotfiles/wezterm/toggle_popup.sh floating_terminal.lua floaterm"] }
 "Alt + F" = { exec = ["sh", "-c", "$HOME/.dotfiles/kitty/scripts/window_picker.sh"] }
-"MetaRight + Enter" = { exec = ["open", "-n", "-a", "wezterm"] }
+"MetaRight + Enter" = { exec = ["open", "-n", "-a", "kitty"] }
 # restart rift, SketchyBar and borders
 "CtrlLeft + Alt + R" = { exec = ["sh", "-c", "$HOME/.dotfiles/scripts/reload_rice.sh"] }
 
@@ -199,12 +204,11 @@ app_rules = [
 
 # ── Window state ──────────────────────────────────────────────────────
 # float: centered, half the screen
-"Shift + Alt + Space" = { toggle_window_floating = { center = true, size = { w = 1272, h = 692 } } }
+"Shift + Alt + Space" = { toggle_window_floating = { center = true, size = { w = 1000, h = 692 } } }
 # maximize inside the gaps
-"Shift + Alt + M" = "toggle_fullscreen_within_gaps"
+"Shift + Alt + F" = "toggle_fullscreen_within_gaps"
 "Shift + Alt + E" = "balance"
 # rotate
-"Alt + R" = "toggle_orientation"
 "Shift + Alt + R" = "toggle_orientation"
 # picture-in-picture (rift-pip, patched to 595x341), bottom right; press again to close
 "Shift + Alt + P" = { exec = ["sh", "-c", "pkill -x rift-pip || $HOME/.cargo/bin/rift-pip --bottom_right >/dev/null 2>&1 &"] }
