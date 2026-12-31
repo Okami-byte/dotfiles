@@ -96,6 +96,9 @@ show_empty_workspaces = false
 [settings.ui.mission_control.gestures]
 enabled = true
 fingers = 4
+# Workspace swipes also use four fingers: an Overview swipe that drifts far
+# sideways is ignored, so the two don't fire together
+horizontal_tolerance = 0.15
 
 [settings.ui.menu_bar]
 enabled = false
