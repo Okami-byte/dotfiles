@@ -53,7 +53,7 @@ body="bash $(printf '%q' "$self") --body $TOAST_SECS $(printf '%q' "$colour") $(
 tmux list-clients -F $'#{client_tty}\t#{client_name}\t#{pane_id}\t#{window_width}' 2>/dev/null |
   while IFS=$'\t' read -r tty client pane width; do
     [ "$bell" = 1 ] && [ -n "$tty" ] && printf '\a' 2>/dev/null >"$tty"
-    # -s gives the toast its own style, so tmux.conf's dimming of inactive panes skips it.
+    # -s gives the toast its own style, so tmux.conf's fading of inactive panes skips it.
     if [ "${width:-0}" -ge $((TOAST_W + 2)) ] &&
       tmux new-pane -d -A -t "$pane" -B single -s "fg=#e0def4" ${title:+-T "$title"} -x "$TOAST_W" -y "$TOAST_H" \
         -X $((width - TOAST_W - 1)) -Y 0 "$body" 2>/dev/null; then

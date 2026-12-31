@@ -3,7 +3,7 @@
 # (tokyo-night-tmux) sets these formats itself and would overwrite them.
 #   window tabs: Claude's star while a Claude in the window works, a spinner
 #                for a long shell command, a ringing bell after a bell
-#   status-left: blinking prefix icon, and the number of busy Claudes in every
+#   status-left: session block pulses red while the prefix is held, and the number of busy Claudes in every
 #                session (tmux-claude-hatch's included) beside the session name
 # Uses @claude_busy, @command_busy, @claude_spin and @spin from tmux.conf.
 # A pattern the theme no longer has is skipped, never an error.
@@ -22,8 +22,12 @@ done
 
 v="$(tmux show-option -gv status-left)"
 case $v in *'@claude_busy'*) exit 0 ;; esac
-blink='#{A/3:󰠠,#[dim]󰠠#[nodim]} '
-v="${v/󰠠 /$blink}"
+# Prefix: the whole session block pulses foam -> love (red) -> foam, 1.2s a cycle.
+# Colours in styles are expanded as formats (3.8), so the block's bg can animate.
+pulse='#{A:#9ccfd8,#a8c1ce,#bca9bc,#d38ca7,#e37999,#eb6f92,#eb6f92,#e37999,#d38ca7,#bca9bc,#a8c1ce,#9ccfd8}'
+block="bg=#{?client_prefix,$pulse,#9ccfd8},bold]"
+v="${v/"bg=#9ccfd8,bold]"/$block}"
+v="${v/"#[bg=#9ccfd8]󰠠 "/󰠠 }" # the icon then takes the pulsing block bg
 busy='#{S:#{W:#{P:#{E:@claude_busy}}}}'
 v+="#{?$busy,#[fg=#c4a7e7 bg=default nobold]#{E:@claude_spin} #{n:$busy} ,}"
 tmux set-option -g status-left "$v"
