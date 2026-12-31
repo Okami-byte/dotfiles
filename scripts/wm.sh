@@ -18,8 +18,32 @@ SKHD_LABEL=com.koekeishiya.skhd
 # rift writes the PATH of whoever runs `rift service install|start|restart` into its
 # launch agent, and its exec keys inherit it. Always hand it this plain one.
 rift_service() {
+  case "$1" in start | restart) stop_stray_rift ;; esac
   env PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
     rift service "$@"
+}
+
+# Only one rift can run. A Rift.app opened outside the launch agent (Finder,
+# Spotlight, Raycast, open -a) gets a bare PATH, so its run_on_start and exec keys
+# can't find Homebrew tools, and the agent's own copy exits at once while launchd
+# retries every 10s. Stop every rift that isn't the agent's (or its
+# --recover-windows helper) so the agent's copy takes over. If the stray copy is
+# what ran this script, the script may end here; launchd still brings rift back.
+stop_stray_rift() {
+  local agent pid ppid strays=()
+  agent=$(launchctl print "$GUI/git.acsandmann.rift" 2>/dev/null | awk '$1 == "pid" {print $3; exit}')
+  for pid in $(pgrep -x rift); do
+    ppid=$(ps -o ppid= -p "$pid" | tr -d ' ')
+    [[ -n "$agent" && ("$pid" == "$agent" || "$ppid" == "$agent") ]] && continue
+    strays+=("$pid")
+  done
+  ((${#strays[@]})) || return 0
+  echo "Stopping rift not started by its launch agent: ${strays[*]}" >&2
+  kill "${strays[@]}" 2>/dev/null
+  for _ in $(seq 20); do # up to ~5s for them to save the layout and exit
+    kill -0 "${strays[@]}" 2>/dev/null || return 0
+    sleep 0.25
+  done
 }
 
 current() {

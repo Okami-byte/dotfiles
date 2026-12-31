@@ -9,7 +9,7 @@
 
 [settings]
 # Reduce Motion is on in macOS, so rift must ignore it for animations to run
-animate = false
+animate = true
 animation_duration = 0.19
 animation_easing = "spring"
 respect_reduce_motion = false
@@ -30,15 +30,19 @@ auto_switch_workspace_on_activation = true
 # e.g. "com.raycast.macos" to stop a launcher switching workspaces
 auto_focus_blacklist = []
 
-# SketchyBar triggers; the last line reloads the bar once rift is up
+# Forward rift events to SketchyBar, then reload the bar (rift-docs: Integrations >
+# Subscribe to events). rift-cli and sketchybar are found through the PATH of rift's
+# launch agent, so start rift with `rift service start` (here: wm.sh / Ctrl+Alt+R).
+# A Rift.app opened from Finder, Spotlight or Raycast gets a bare PATH, these fail
+# without an error, and the agent's own copy can't start while it runs.
+# Reloading the config doesn't rerun these: restart rift after changing them.
 run_on_start = [
-  "rift-cli subscribe cli --event workspace_changed --command sh --args -c --args 'sketchybar --trigger rift_workspace_changed RIFT_WORKSPACE_INDEX=\"$RIFT_WORKSPACE_INDEX\" RIFT_WORKSPACE_NAME=\"$RIFT_WORKSPACE_NAME\"'",
+  "rift-cli subscribe cli --event workspace_changed --command sh --args -c --args 'sketchybar --trigger rift_workspace_changed'",
   "rift-cli subscribe cli --event windows_changed --command sh --args -c --args 'sketchybar --trigger rift_windows_changed'",
   "rift-cli subscribe cli --event focused_window_changed --command sh --args -c --args 'sketchybar --trigger rift_focus_changed'",
-  "rift-cli subscribe cli --event window_title_changed --command sh --args -c --args 'sketchybar --trigger rift_title_changed'",
   "rift-cli subscribe cli --event layout_changed --command sh --args -c --args 'sketchybar --trigger rift_layout_changed'",
   "rift-cli subscribe cli --event stacks_changed --command sh --args -c --args 'sketchybar --trigger rift_layout_changed'",
-  "sh -c 'sketchybar --reload'",
+  "sketchybar --reload",
 ]
 
 hot_reload = true
@@ -86,20 +90,29 @@ activate_on_hotkey_release = false
 prevent_wrapping = false
 show_empty_workspaces = false
 
-[settings.ui.menu_bar]
+# Four-finger swipe up opens Overview, down closes it. Turn off the macOS
+# four-finger Mission Control / App Expose swipes (System Settings > Trackpad >
+# More Gestures), or both run.
+[settings.ui.mission_control.gestures]
 enabled = true
+fingers = 4
+
+[settings.ui.menu_bar]
+enabled = false
 
 # Tab strip above a stack, one tab per window
 [settings.ui.stack_line]
 enabled = true
 horiz_placement = "top"
 thickness = 28.0
+hover = "click"
 
 # Four-finger swipe left/right switches workspaces (three fingers are for dragging)
 [settings.gestures]
 enabled = true
 fingers = 4
 skip_empty = true
+haptic_pattern = "level_change"
 
 [settings.drag_drop]
 enabled = true
@@ -111,7 +124,7 @@ drop_zone_fraction = 0.25
 preview = true
 
 [virtual_workspaces]
-mode = "per_display"
+mode = "global"
 enabled = true
 default_workspace_count = 9
 auto_assign_windows = true
@@ -130,18 +143,14 @@ app_rules = [
   { app_name = "Reminders", floating = true },
   { app_name = "Pictogram", floating = true },
   { app_name = "IINA", floating = true },
-  { app_name = "Antinote", floating = true },
-  { app_name = "Numi", floating = true },
   { app_name = "zoom.us", floating = true },
   { app_name = "System Settings", floating = true },
   { app_name = "OBS", floating = true },
-  { app_name = "Be Focused", floating = true },
   { app_name = "Time Machine", floating = true },
   { app_name = "DaisyDisk", floating = true },
   { app_name = "1Password", floating = true },
   { app_name = "Voice Memos", floating = true },
   { app_name = "FaceTime", floating = true },
-  { app_name = "LuLu", floating = true },
   { app_name = "Calculator", floating = true },
   { app_name = "Software Update", floating = true },
   { app_name = "Dictionary", floating = true },
@@ -152,27 +161,35 @@ app_rules = [
   { app_name = "Activity Monitor", floating = true },
   { app_name = "Raycast", floating = true },
   { app_name = "mpv", floating = true },
-  { app_id = "com.apple.finder", title_regex = "(Co(py|nnect)|Move|Info|Pref)", floating = true },
+  { app_id = "com.apple.finder", floating = true, focus = false, is_resizable = true, title_regex = "(Co(py|nnect)|Move|Info|Pref)" },
+  { app_id = "org.localsend.localsendApp", floating = true, focus = false },
+  { app_id = "com.spotify.client", app_name = "Spotify", floating = true, focus = false, position = { x = 0.9906, y = 0.9858 }, size = { w = 849, h = 600 } },
   { app_name = "System Information", title_substring = "About This Mac", floating = true },
-  # Borderless popup: manage = true so rift can focus and move it
+  # Borderless popups (Alt + N, Alt + T): manage = true so rift can focus and move them
   { app_name = "WezTerm", title_substring = "FLOATING_NOTES", manage = true, floating = true },
+  { app_name = "WezTerm", title_substring = "floaterm", manage = true, floating = true },
 ]
 
+# Names for modifier pairs, used in [keys]
 [modifier_combinations]
+hyper = "CtrlLeft + Alt"
+alt_shift = "Shift + Alt"
+alt_cmd = "Meta + Alt"
 
 [keys]
 # Workspaces are 0-based: Alt + 1 is workspace 0
 
 # ── Popups and apps ───────────────────────────────────────────────────
 "Alt + N" = { exec = ["sh", "-c", "$HOME/.dotfiles/wezterm/toggle_popup.sh floating_notes.lua FLOATING_NOTES"] }
+"Alt + T" = { exec = ["sh", "-c", "$HOME/.dotfiles/wezterm/toggle_popup.sh floating_terminal.lua floaterm"] }
 "Alt + F" = { exec = ["sh", "-c", "$HOME/.dotfiles/kitty/scripts/window_picker.sh"] }
-"MetaRight + Enter" = { exec = ["open", "-n", "-a", "wezterm"] }
+"MetaRight + Enter" = { exec = ["open", "-n", "-a", "kitty"] }
 # restart rift, SketchyBar and borders
-"CtrlLeft + Alt + R" = { exec = ["sh", "-c", "$HOME/.dotfiles/scripts/reload_rice.sh"] }
+"hyper + R" = { exec = ["sh", "-c", "$HOME/.dotfiles/scripts/reload_rice.sh"] }
 
 # ── Layout of the workspace ───────────────────────────────────────────
-"CtrlLeft + Alt + B" = { set_workspace_layout = { mode = "bsp" } }
-"CtrlLeft + Alt + S" = { set_workspace_layout = { mode = "stack" } }
+# switch this workspace between BSP and stack
+"hyper + Space" = { exec = ["sh", "-c", 'm=$(rift-cli query workspace-layout | jq -r ".[] | select(.is_active) | .layout_mode"); [ "$m" = stack ] && n=bsp || n=stack; rift-cli execute workspace set-layout $n'] }
 # Overview (niri-style)
 "Alt + O" = "show_mission_control_all"
 
@@ -181,6 +198,9 @@ app_rules = [
 "Alt + J" = { move_focus = "down" }
 "Alt + K" = { move_focus = "up" }
 "Alt + L" = { move_focus = "right" }
+# every window on the workspace, stacked and floating ones included
+"Alt + Tab" = { cycle_workspace_windows = { backwards = false } }
+"alt_shift + Tab" = { cycle_workspace_windows = { backwards = true } }
 # last workspace
 "Alt + Backquote" = "switch_to_last_workspace"
 # displays above and below
@@ -189,37 +209,36 @@ app_rules = [
 
 # ── Move windows ──────────────────────────────────────────────────────
 # warp: move the window and split
-"CtrlLeft + Alt + H" = { move_node = "left" }
-"CtrlLeft + Alt + J" = { move_node = "down" }
-"CtrlLeft + Alt + K" = { move_node = "up" }
-"CtrlLeft + Alt + L" = { move_node = "right" }
+"hyper + H" = { move_node = "left" }
+"hyper + J" = { move_node = "down" }
+"hyper + K" = { move_node = "up" }
+"hyper + L" = { move_node = "right" }
 # to the display above / below, and follow it
-"Shift + Alt + U" = [{ move_window_to_display = { selector = "up" } }, { focus_display = "up" }]
-"Shift + Alt + D" = [{ move_window_to_display = { selector = "down" } }, { focus_display = "down" }]
+"alt_shift + U" = [{ move_window_to_display = { selector = "up" } }, { focus_display = "up" }]
+"alt_shift + D" = [{ move_window_to_display = { selector = "down" } }, { focus_display = "down" }]
 
 # ── Window state ──────────────────────────────────────────────────────
 # float: centered, half the screen
-"Shift + Alt + Space" = { toggle_window_floating = { center = true, size = { w = 1272, h = 692 } } }
+"alt_shift + Space" = { toggle_window_floating = { center = true, size = { w = 1000, h = 692 } } }
 # maximize inside the gaps
-"Shift + Alt + M" = "toggle_fullscreen_within_gaps"
-"Shift + Alt + E" = "balance"
+"alt_shift + F" = "toggle_fullscreen_within_gaps"
+"alt_shift + E" = "balance"
 # rotate
-"Alt + R" = "toggle_orientation"
-"Shift + Alt + R" = "toggle_orientation"
+"alt_shift + R" = "toggle_orientation"
 # picture-in-picture (rift-pip, patched to 595x341), bottom right; press again to close
-"Shift + Alt + P" = { exec = ["sh", "-c", "pkill -x rift-pip || $HOME/.cargo/bin/rift-pip --bottom_right >/dev/null 2>&1 &"] }
+"alt_shift + P" = { exec = ["sh", "-c", "pkill -x rift-pip || $HOME/.cargo/bin/rift-pip --bottom_right >/dev/null 2>&1 &"] }
 
 # resize
-"Shift + Alt + H" = { resize_window_shrink = "horizontal" }
-"Shift + Alt + L" = { resize_window_grow = "horizontal" }
-"Shift + Alt + K" = { resize_window_grow = "vertical" }
-"Shift + Alt + J" = { resize_window_shrink = "vertical" }
+"alt_shift + H" = { resize_window_shrink = "horizontal" }
+"alt_shift + L" = { resize_window_grow = "horizontal" }
+"alt_shift + K" = { resize_window_grow = "vertical" }
+"alt_shift + J" = { resize_window_shrink = "vertical" }
 
 # ── Workspaces ────────────────────────────────────────────────────────
 # new workspace (also the "+" in SketchyBar)
-"Meta + Alt + N" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/new_workspace.sh"] }
+"alt_cmd + N" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/new_workspace.sh"] }
 # close workspace, windows move to the previous one (also right-click in SketchyBar)
-"Meta + Alt + W" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/destroy_workspace.sh"] }
+"alt_cmd + W" = { exec = ["sh", "-c", "$HOME/.dotfiles/rift/scripts/destroy_workspace.sh"] }
 
 "Alt + 1" = { switch_to_workspace = 0 }
 "Alt + 2" = { switch_to_workspace = 1 }
@@ -232,12 +251,12 @@ app_rules = [
 "Alt + 9" = { switch_to_workspace = 8 }
 
 # send the window to a workspace
-"Shift + Alt + 1" = { move_window_to_workspace = 0 }
-"Shift + Alt + 2" = { move_window_to_workspace = 1 }
-"Shift + Alt + 3" = { move_window_to_workspace = 2 }
-"Shift + Alt + 4" = { move_window_to_workspace = 3 }
-"Shift + Alt + 5" = { move_window_to_workspace = 4 }
-"Shift + Alt + 6" = { move_window_to_workspace = 5 }
-"Shift + Alt + 7" = { move_window_to_workspace = 6 }
-"Shift + Alt + 8" = { move_window_to_workspace = 7 }
-"Shift + Alt + 9" = { move_window_to_workspace = 8 }
+"alt_shift + 1" = { move_window_to_workspace = 0 }
+"alt_shift + 2" = { move_window_to_workspace = 1 }
+"alt_shift + 3" = { move_window_to_workspace = 2 }
+"alt_shift + 4" = { move_window_to_workspace = 3 }
+"alt_shift + 5" = { move_window_to_workspace = 4 }
+"alt_shift + 6" = { move_window_to_workspace = 5 }
+"alt_shift + 7" = { move_window_to_workspace = 6 }
+"alt_shift + 8" = { move_window_to_workspace = 7 }
+"alt_shift + 9" = { move_window_to_workspace = 8 }
